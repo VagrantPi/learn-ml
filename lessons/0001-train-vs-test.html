@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>訓練資料與測試資料</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<p class="kicker">Lesson 0001 · 約 25 分鐘</p>
+<h1>模型是學會了，還是背下答案？</h1>
+<p class="lede">機器學習裡最重要的一個習慣：永遠用模型<strong>沒看過</strong>的資料來評估它。</p>
+
+<div class="goal">
+<strong>這堂課結束，你能：</strong>
+<ol style="margin:.4rem 0 0; padding-left:1.3rem">
+<li>從一份資料裡指出<strong>特徵</strong>（X）和<strong>目標</strong>（y）</li>
+<li>解釋為什麼評估模型一定要用測試資料</li>
+<li>看到「訓練分數很高、測試分數很低」時，說出這是<strong>過度擬合</strong></li>
+</ol>
+</div>
+
+<h2>1. 不寫規則，給例子</h2>
+<p>平常寫程式是你寫規則：<code>if 里程 &gt; 10萬: 價格打八折</code>。機器學習反過來：你給它一堆<strong>例子</strong>（過去的成交紀錄），讓它自己找出規則。ML-For-Beginners 的說法是，機器學習適合處理「無法用簡單條件判斷或規則引擎回答」的問題。<span class="cite">（<a href="https://github.com/microsoft/ML-For-Beginners/blob/main/1-Introduction/4-techniques-of-ML/README.md">ML-For-Beginners 1.4</a>）</span></p>
+<p>每個例子由兩部分組成：</p>
+<dl class="terms">
+<dt>特徵 <span class="en">feature · X</span></dt><dd>輸入。資料裡可以量測的欄位，例如里程、車齡、品牌。</dd>
+<dt>目標 <span class="en">target · y</span></dt><dd>你想預測的答案，例如售價。也常被叫做標籤（label）。</dd>
+</dl>
+<p class="cite">定義出處：<a href="https://github.com/microsoft/ML-For-Beginners/blob/main/1-Introduction/4-techniques-of-ML/README.md#features-and-target">ML-For-Beginners 1.4 · Features and Target</a></p>
+<p><strong>訓練</strong>（training，程式裡叫 <code>fit</code>）就是把 X 和 y 一起丟給模型，讓它調整內部參數，盡量讓自己的預測貼近 y。</p>
+
+<h2>2. 動手：讓模型去學一條曲線</h2>
+<p>下面的藍點是訓練資料，背後的真實規則是一條波浪曲線，再加上一點雜訊（就像真實世界的資料總是有誤差）。黑線是模型學到的結果。滑桿控制模型有多「複雜」：0 是一條水平線，數字越大曲線越能彎。</p>
+
+<div class="widget fit-sim" data-train="12" data-test="40" data-max-degree="11" data-start="1" data-show-test="false" data-seed="7"></div>
+
+<p><strong>步驟一</strong>：先<em>不要</em>勾「顯示測試資料」。把滑桿從 0 拖到 11，盯著<strong>訓練誤差</strong>。</p>
+
+<details class="recall">
+<summary>先猜：只看訓練誤差，你會選哪個複雜度？想好再點開</summary>
+<p>訓練誤差會一路往下掉，到 11 幾乎是 0：曲線穿過了每一個藍點。如果只看這個數字，你會選 11。</p>
+<p>現在勾選「顯示測試資料」，再把滑桿拖一次。</p>
+</details>
+
+<p><strong>步驟二</strong>：勾選「顯示測試資料」，再拖一次滑桿，這次盯著<strong>測試誤差</strong>。最後按幾次「重新抽一批資料」，看看結論會不會變。</p>
+
+<details class="recall">
+<summary>你看到什麼？用一句話說，想好再點開</summary>
+<p>測試誤差先降後升。複雜度 3 到 5 左右最好；到了 9、10、11，曲線為了穿過每個藍點而劇烈彎曲，在藍點之間亂飄，遇到橘點（新資料）就錯得離譜。</p>
+<p>次數 11 的模型沒有「學會」波浪規則，它只是<strong>背下</strong>了 12 個藍點的位置，連雜訊一起背。</p>
+</details>
+
+<h2>3. 這就是過度擬合</h2>
+<dl class="terms">
+<dt>過度擬合 <span class="en">overfitting</span></dt><dd>模型把訓練資料（含雜訊）背得太好，在新資料上反而預測失準。訓練分數高、測試分數低。</dd>
+<dt>擬合不足 <span class="en">underfitting</span></dt><dd>模型太簡單，連訓練資料的規律都抓不到。兩個分數都差（滑桿在 0、1 時）。</dd>
+</dl>
+<p>Google 的機器學習速成課用了一個很貼切的比喻：過度擬合的模型「就像一項在實驗室表現很好、在真實世界一文不值的發明」。<span class="cite">（<a href="https://developers.google.com/machine-learning/crash-course/overfitting/overfitting">Google MLCC · Overfitting</a>）</span></p>
+<p>所以 Scikit-learn 官方文件開宗明義就說：用同一份資料訓練又測試是「方法上的錯誤」，因為一個只會照抄答案的模型會拿到滿分，卻預測不了任何新東西。標準做法是先<strong>保留一部分資料當測試集</strong>，訓練時完全不碰。<span class="cite">（<a href="https://scikit-learn.org/stable/modules/cross_validation.html">scikit-learn · Cross-validation</a>）</span></p>
+
+<pre><code>from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+
+# 保留 20% 當測試集，訓練時完全不碰
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+
+model = LinearRegression().fit(X_train, y_train)   # 只用訓練集學
+print(model.score(X_train, y_train))               # 訓練分數：參考用
+print(model.score(X_test, y_test))                 # 測試分數：這個才算數</code></pre>
+<p class="cite">API：<a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html"><code>train_test_split</code></a></p>
+
+<h2>4. 跟你現在的 LLM 工作有什麼關係</h2>
+<p>同一個陷阱在 LLM 應用裡換了個樣子出現。假設你在調 RAG 系統的 prompt，每改一次就拿同一組 10 個問題來看結果。改了 20 輪之後，這 10 題答得很漂亮。</p>
+<p>這跟把滑桿拉到 11 很像：你（而不是模型）一直根據這 10 題在調整系統，最後調出來的東西可能只是「剛好適合這 10 題」。<em>這是類比，不是同一個數學機制</em>，但解法一樣：另外留一組你調整時<strong>從來不看</strong>的問題，最後只用它來判斷系統好不好。</p>
+
+<h2>5. 測驗：先從記憶裡想答案</h2>
+<p>不要往回翻。每題只能選一次。</p>
+<div class="quiz" data-quiz="l1"></div>
+
+<h2>延伸閱讀</h2>
+<p><strong>主要教材</strong>：ML-For-Beginners 第 1 章第 4 課〈機器學習的技術〉，這堂課的概念都出自這裡，它還多講了資料準備和驗證集。</p>
+<ul>
+<li>本機繁中版：<code>~/WS/ai/ML-For-Beginners/translations/zh-TW/1-Introduction/4-techniques-of-ML/README.md</code></li>
+<li><a href="https://github.com/microsoft/ML-For-Beginners/blob/main/1-Introduction/4-techniques-of-ML/README.md">GitHub 英文版</a> · <a href="https://youtu.be/4NGM0U2ZSHU">課程影片</a></li>
+<li>想多看幾張圖：<a href="https://developers.google.com/machine-learning/crash-course/overfitting/overfitting">Google MLCC · Overfitting</a></li>
+</ul>
+<p>重點整理在 <a href="../reference/ml-workflow.html">速查表：機器學習流程與訓練/測試</a>。</p>
+
+<div class="ask">💬 <strong>有任何看不懂的地方，直接回到 Claude Code 問我。</strong>例如「為什麼次數 11 剛好會穿過所有點？」「驗證集跟測試集差在哪？」都是好問題。做完測驗也可以把分數告訴我，我會據此安排下一堂。</div>
+
+<nav class="lesson-nav"><span>← 這是第一堂</span><a href="../reference/ml-workflow.html">速查表 →</a></nav>
+</main>
+
+<script>
+window.QUIZZES = { l1: [
+  { q: "要用過去的成交紀錄預測二手車售價，資料欄位有：里程、車齡、售價、品牌。哪一個是目標 y？",
+    opts: ["里程", "車齡", "售價", "品牌"], answer: 2,
+    why: "目標是你想預測的答案。里程、車齡、品牌都是輸入，也就是特徵 X。" },
+  { q: "一個模型在訓練資料上的分數是 99%，在測試資料上只有 60%。最可能的問題是？",
+    opts: ["過度擬合", "擬合不足", "模型剛好", "特徵太少"], answer: 0,
+    why: "訓練高、測試低是過度擬合的典型訊號：模型背下了訓練資料，沒學到能推廣的規律。擬合不足時，兩個分數都會偏低。" },
+  { q: "為什麼不能用訓練資料來評估模型好不好？",
+    opts: ["訓練資料通常比較少量", "測試資料的品質比較好", "評估會讓模型變得更慢", "模型可能只是背下答案"], answer: 3,
+    why: "模型訓練時已經看過這些資料，就算只是照抄答案也能拿高分。只有沒看過的資料，才能測出它是否真的學到規律。" },
+  { q: "你調了 20 輪 RAG 的 prompt，每輪都用同一組 10 個問題檢查。最後這 10 題都答得很好，這代表什麼？",
+    opts: ["新問題也會一樣好", "只證明那十題很好", "模型已經學會推理", "可以直接上線使用"], answer: 1,
+    why: "你一直根據這 10 題在調整，它們已經變成你的「訓練資料」。要知道新問題表現如何，得用一組調整時從沒看過的問題來測。" }
+] };
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/fit-sim.js"></script>
+</body>
+</html>

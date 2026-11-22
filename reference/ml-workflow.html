@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>機器學習流程速查</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<p class="kicker">Reference · 速查表</p>
+<h1>機器學習流程與訓練/測試</h1>
+<p class="lede">一頁看完。出自 <a href="../lessons/0001-train-vs-test.html">Lesson 0001</a>。</p>
+
+<h2>標準流程（7 步）</h2>
+<ol>
+<li><strong>定問題</strong>：規則寫不出來、要靠資料預測的問題</li>
+<li><strong>收集與準備資料</strong>：清理、轉換，並<strong>切出測試集</strong></li>
+<li><strong>選訓練方法</strong>（演算法）</li>
+<li><strong>訓練</strong>：<code>model.fit(X_train, y_train)</code></li>
+<li><strong>評估</strong>：用測試集，模型沒看過的資料</li>
+<li><strong>調參數</strong>（hyperparameter tuning）</li>
+<li><strong>預測</strong>新資料</li>
+</ol>
+<p class="cite">出處：<a href="https://github.com/microsoft/ML-For-Beginners/blob/main/1-Introduction/4-techniques-of-ML/README.md">ML-For-Beginners 1.4 · Techniques of Machine Learning</a></p>
+
+<h2>名詞</h2>
+<dl class="terms">
+<dt>特徵 X <span class="en">feature</span></dt><dd>輸入欄位，可量測的屬性</dd>
+<dt>目標 y <span class="en">target / label</span></dt><dd>要預測的答案</dd>
+<dt>訓練集 <span class="en">training set</span></dt><dd>給模型學的資料，通常占大部分</dd>
+<dt>測試集 <span class="en">test set</span></dt><dd>保留起來、訓練時完全不碰，只用來評估</dd>
+<dt>驗證集 <span class="en">validation set</span></dt><dd>調參數時用的第三份資料（之後的課會教）</dd>
+</dl>
+
+<h2>看分數診斷</h2>
+<table style="width:100%; border-collapse:collapse; font-family:var(--sans); font-size:.95rem">
+<thead><tr style="text-align:left; border-bottom:1px solid var(--rule)"><th style="padding:.4rem">訓練分數</th><th>測試分數</th><th>診斷</th></tr></thead>
+<tbody>
+<tr style="border-bottom:1px solid var(--rule)"><td style="padding:.4rem">高</td><td>低</td><td><strong>過度擬合</strong>：背下訓練資料（含雜訊）</td></tr>
+<tr style="border-bottom:1px solid var(--rule)"><td style="padding:.4rem">低</td><td>低</td><td><strong>擬合不足</strong>：模型太簡單，規律都沒抓到</td></tr>
+<tr><td style="padding:.4rem">高</td><td>接近訓練分數</td><td>正常，有學到可推廣的規律</td></tr>
+</tbody>
+</table>
+<p class="cite">依據：<a href="https://scikit-learn.org/stable/modules/cross_validation.html">scikit-learn · Cross-validation</a>、<a href="https://developers.google.com/machine-learning/crash-course/overfitting/overfitting">Google MLCC · Overfitting</a></p>
+
+<h2>程式碼骨架</h2>
+<pre><code>from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+
+model.fit(X_train, y_train)
+model.score(X_test, y_test)   # 只有這個分數算數</code></pre>
+
+<h2>LLM 應用的版本</h2>
+<p>調 prompt 或 RAG 時用的問題集＝你的訓練資料。另外留一組<strong>調整時從不看</strong>的問題，最後只用它判斷好壞。</p>
+</main>
+</body>
+</html>
