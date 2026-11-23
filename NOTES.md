@@ -6,6 +6,7 @@
 - 數學忘光：先給直覺和互動圖，公式只在必要時出現，且要逐項解釋符號
 - 每週 5 小時以上，可以一週上好幾堂課
 - 已經在用 LLM API，舉例時盡量連結到 LLM / RAG 的實際情境
+- 引用連結優先指向繁體中文版（ML-For-Beginners 用 `translations/zh-TW/` 路徑），英文原版只當次要連結
 
 ## 環境
 - 課程 repo：`~/WS/ai/ML-For-Beginners`（sparse clone，只有 en 與 zh-* 翻譯）

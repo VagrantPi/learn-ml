@@ -22,13 +22,13 @@
 </div>
 
 <h2>1. 不寫規則，給例子</h2>
-<p>平常寫程式是你寫規則：<code>if 里程 &gt; 10萬: 價格打八折</code>。機器學習反過來：你給它一堆<strong>例子</strong>（過去的成交紀錄），讓它自己找出規則。ML-For-Beginners 的說法是，機器學習適合處理「無法用簡單條件判斷或規則引擎回答」的問題。<span class="cite">（<a href="https://github.com/microsoft/ML-For-Beginners/blob/main/1-Introduction/4-techniques-of-ML/README.md">ML-For-Beginners 1.4</a>）</span></p>
+<p>平常寫程式是你寫規則：<code>if 里程 &gt; 10萬: 價格打八折</code>。機器學習反過來：你給它一堆<strong>例子</strong>（過去的成交紀錄），讓它自己找出規則。ML-For-Beginners 的說法是，機器學習適合處理「無法用簡單條件判斷或規則引擎回答」的問題。<span class="cite">（<a href="https://github.com/microsoft/ML-For-Beginners/blob/main/translations/zh-TW/1-Introduction/4-techniques-of-ML/README.md">ML-For-Beginners 1.4</a>）</span></p>
 <p>每個例子由兩部分組成：</p>
 <dl class="terms">
 <dt>特徵 <span class="en">feature · X</span></dt><dd>輸入。資料裡可以量測的欄位，例如里程、車齡、品牌。</dd>
 <dt>目標 <span class="en">target · y</span></dt><dd>你想預測的答案，例如售價。也常被叫做標籤（label）。</dd>
 </dl>
-<p class="cite">定義出處：<a href="https://github.com/microsoft/ML-For-Beginners/blob/main/1-Introduction/4-techniques-of-ML/README.md#features-and-target">ML-For-Beginners 1.4 · Features and Target</a></p>
+<p class="cite">定義出處：<a href="https://github.com/microsoft/ML-For-Beginners/blob/main/translations/zh-TW/1-Introduction/4-techniques-of-ML/README.md#特徵與目標">ML-For-Beginners 1.4 · 特徵與目標</a></p>
 <p><strong>訓練</strong>（training，程式裡叫 <code>fit</code>）就是把 X 和 y 一起丟給模型，讓它調整內部參數，盡量讓自己的預測貼近 y。</p>
 
 <h2>2. 動手：讓模型去學一條曲線</h2>
@@ -84,7 +84,7 @@ print(model.score(X_test, y_test))                 # 測試分數：這個才算
 <p><strong>主要教材</strong>：ML-For-Beginners 第 1 章第 4 課〈機器學習的技術〉，這堂課的概念都出自這裡，它還多講了資料準備和驗證集。</p>
 <ul>
 <li>本機繁中版：<code>~/WS/ai/ML-For-Beginners/translations/zh-TW/1-Introduction/4-techniques-of-ML/README.md</code></li>
-<li><a href="https://github.com/microsoft/ML-For-Beginners/blob/main/1-Introduction/4-techniques-of-ML/README.md">GitHub 英文版</a> · <a href="https://youtu.be/4NGM0U2ZSHU">課程影片</a></li>
+<li><a href="https://github.com/microsoft/ML-For-Beginners/blob/main/translations/zh-TW/1-Introduction/4-techniques-of-ML/README.md">GitHub 繁中版</a> · <a href="https://github.com/microsoft/ML-For-Beginners/blob/main/1-Introduction/4-techniques-of-ML/README.md">英文原版</a> · <a href="https://youtu.be/4NGM0U2ZSHU">課程影片</a></li>
 <li>想多看幾張圖：<a href="https://developers.google.com/machine-learning/crash-course/overfitting/overfitting">Google MLCC · Overfitting</a></li>
 </ul>
 <p>重點整理在 <a href="../reference/ml-workflow.html">速查表：機器學習流程與訓練/測試</a>。</p>
