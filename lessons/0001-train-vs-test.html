@@ -8,7 +8,7 @@
 </head>
 <body>
 <main>
-<p class="kicker">Lesson 0001 · 約 25 分鐘</p>
+<p class="kicker">Lesson 0001 · 約 30 分鐘</p>
 <h1>模型是學會了，還是背下答案？</h1>
 <p class="lede">機器學習裡最重要的一個習慣：永遠用模型<strong>沒看過</strong>的資料來評估它。</p>
 
@@ -20,6 +20,11 @@
 <li>看到「訓練分數很高、測試分數很低」時，說出這是<strong>過度擬合</strong></li>
 </ol>
 </div>
+
+<h2>課前暖身：先猜猜看</h2>
+<p>還沒學也沒關係，憑直覺選就好。先猜過一次，讀課文時會特別注意答案在哪。</p>
+<div class="quiz" data-quiz="pre"></div>
+<p class="cite">題目改編自 ML-For-Beginners〈Tools and Techniques〉課前小測驗，翻成中文並把錯誤選項改寫成比較容易混淆的答案。</p>
 
 <h2>1. 不寫規則，給例子</h2>
 <p>平常寫程式是你寫規則：<code>if 里程 &gt; 10萬: 價格打八折</code>。機器學習反過來：你給它一堆<strong>例子</strong>（過去的成交紀錄），讓它自己找出規則。ML-For-Beginners 的說法是，機器學習適合處理「無法用簡單條件判斷或規則引擎回答」的問題。<span class="cite">（<a href="https://github.com/microsoft/ML-For-Beginners/blob/main/translations/zh-TW/1-Introduction/4-techniques-of-ML/README.md">ML-For-Beginners 1.4</a>）</span></p>
@@ -80,6 +85,11 @@ print(model.score(X_test, y_test))                 # 測試分數：這個才算
 <p>不要往回翻。每題只能選一次。</p>
 <div class="quiz" data-quiz="l1"></div>
 
+<h3>課後小測驗</h3>
+<p>這 3 題涵蓋 ML-For-Beginners 課文裡、本堂沒細講的部分。</p>
+<div class="quiz" data-quiz="post"></div>
+<p class="cite">題目改編自 ML-For-Beginners〈Tools and Techniques〉課後小測驗。</p>
+
 <h2>延伸閱讀</h2>
 <p><strong>主要教材</strong>：ML-For-Beginners 第 1 章第 4 課〈機器學習的技術〉，這堂課的概念都出自這裡，它還多講了資料準備和驗證集。</p>
 <ul>
@@ -95,7 +105,30 @@ print(model.score(X_test, y_test))                 # 測試分數：這個才算
 </main>
 
 <script>
-window.QUIZZES = { l1: [
+window.QUIZZES = {
+pre: [
+  { q: "建立模型時，正確的順序是？",
+    opts: ["先挑訓練方法，再準備資料", "先準備好資料，再訓練模型", "先調整好參數，再訓練模型"], answer: 1,
+    why: "沒有資料就無從選方法、更不能調參數。標準流程是：定問題 → 收集與準備資料 → 選訓練方法 → 訓練 → 評估 → 調參數 → 預測。" },
+  { q: "資料的哪一方面會影響模型品質？",
+    opts: ["只有資料的數量", "只有資料的形態", "數量和形態都會"], answer: 2,
+    why: "資料不夠多，模型學不到穩定的規律；資料的形態（欄位、分布、是否平衡）不適合，再多也回答不了你的問題。" },
+  { q: "特徵（feature）指的是？",
+    opts: ["資料中可量測的屬性", "資料表裡面的一整列", "資料品質的好壞程度"], answer: 0,
+    why: "特徵是可量測的屬性，在表格裡通常是一個欄位（column），例如里程、車齡。一整列（row）是一筆樣本。" }
+],
+post: [
+  { q: "訓練之前先把資料視覺化（畫圖看看），主要好處是？",
+    opts: ["可以讓模型的訓練速度變快", "可以省掉切分測試集的步驟", "可以找出異常值和偏差來源"], answer: 2,
+    why: "畫圖能讓你看到離群的異常值，以及資料是否不平衡、可能造成偏差。它不會加速訓練，也不能取代測試集。" },
+  { q: "訓練前，資料至少要切成哪兩份？",
+    opts: ["訓練集和測試集", "驗證集和評估集", "原始集和清理集"], answer: 0,
+    why: "訓練集給模型學，測試集保留到最後評估。驗證集是調參數時用的第三份，不一定需要。" },
+  { q: "多數機器學習函式庫（例如 Scikit-learn）開始訓練的指令是？",
+    opts: ["model.train()", "model.fit()", "model.learn()"], answer: 1,
+    why: "Scikit-learn 用 fit(X, y) 訓練。容易混淆的是 PyTorch 的 model.train()：它只是把模型切到訓練模式，並不會真的開始訓練。" }
+],
+l1: [
   { q: "要用過去的成交紀錄預測二手車售價，資料欄位有：里程、車齡、售價、品牌。哪一個是目標 y？",
     opts: ["里程", "車齡", "售價", "品牌"], answer: 2,
     why: "目標是你想預測的答案。里程、車齡、品牌都是輸入，也就是特徵 X。" },

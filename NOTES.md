@@ -16,3 +16,4 @@
 - 0001 選「訓練 vs 測試、過度擬合」當第一堂：它是 mission 裡「看懂評估數字」和「判斷 RAG 評估可不可信」的地基
 - 共用元件：`assets/course.css`（樣式）、`assets/quiz.js`（測驗）、`assets/fit-sim.js`（多項式擬合模擬器，之後教偏差/變異、正規化時可重用）
 - GLOSSARY.md 還沒建立：等使用者能正確使用術語後再加入
+- ML-For-Beginners 每課有課前/課後各 3 題（`quiz-app/src/assets/translations/en.json`，id 依課程順序，1.4 = id 7/8），沒有中文版。品質偏淺、干擾選項常是湊數的，所以每堂課改寫對應的那兩組：翻成繁中、干擾選項換成合理的、選項長度一致，並註明改編出處
