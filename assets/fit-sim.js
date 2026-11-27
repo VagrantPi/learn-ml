@@ -68,7 +68,7 @@
       '<canvas width="640" height="360" aria-label="多項式擬合圖"></canvas>' +
       '<div class="legend"><span><span class="dot" style="background:var(--train)"></span>訓練資料（模型看得到）</span>' +
       '<span class="test-legend"><span class="dot" style="background:var(--test)"></span>測試資料（模型沒看過）</span>' +
-      '<span>— 模型學到的曲線</span></div>' +
+      '<span><span style="display:inline-block;width:1.2rem;height:3px;border-radius:2px;background:var(--curve);vertical-align:middle;margin-right:.3rem"></span>模型學到的曲線</span></div>' +
       '<div class="controls"><label for="deg">模型複雜度（多項式次數）：<strong class="deg-val"></strong></label>' +
       '<input type="range" min="0" max="' + maxDeg + '" step="1" value="' + deg + '">' +
       '<label><input type="checkbox" class="show-test"' + (showTest ? " checked" : "") + '> 顯示測試資料</label>' +
@@ -103,7 +103,7 @@
       if (showTest) dots(test, css(el, "--test"), 3.5);
       dots(train, css(el, "--train"), 5);
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
-      ctx.strokeStyle = css(el, "--curve"); ctx.lineWidth = 2; ctx.beginPath();
+      ctx.strokeStyle = css(el, "--curve"); ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.beginPath();
       for (var i = 0; i <= 300; i++) {
         var x = i / 300, y = Math.max(ymin - 1, Math.min(ymax + 1, predict(coef, x)));
         if (i === 0) ctx.moveTo(X(x), Y(y)); else ctx.lineTo(X(x), Y(y));
