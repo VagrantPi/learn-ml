@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第一個線性迴歸</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<p class="kicker">Lesson 0002 · 約 40 分鐘</p>
+<h1>你的第一個模型，只學了兩個數字</h1>
+<p class="lede">線性迴歸是最簡單的機器學習模型。這堂課你會親手調一條直線，再用 Scikit-learn 在真實的醫療資料上訓練一個，並讀懂它的評估數字。</p>
+
+<div class="goal">
+<strong>這堂課結束，你能：</strong>
+<ol style="margin:.4rem 0 0; padding-left:1.3rem">
+<li>分辨<strong>迴歸</strong>問題（預測數字）和<strong>分類</strong>問題（預測類別）</li>
+<li>說出線性迴歸訓練完學到的是什麼</li>
+<li>讀懂 <strong>MSE</strong> 和 <strong>R²</strong>，特別是 R² = 0 代表什麼</li>
+<li>在自己電腦上跑出第一個模型，並比較不同特徵的效果</li>
+</ol>
+</div>
+
+<h2>先複習上一堂</h2>
+<p>距離上一堂已經過了一段時間，正好。隔一段時間再從記憶裡撈答案，比剛學完馬上考更能記得久。不要回去翻 <a href="0001-train-vs-test.html">Lesson 0001</a>。</p>
+<div class="quiz" data-quiz="review"></div>
+
+<h2>課前暖身：先猜猜看</h2>
+<div class="quiz" data-quiz="pre"></div>
+<p class="cite">題目改編自 ML-For-Beginners〈Introduction to Regression〉課前小測驗。</p>
+
+<h2>1. 迴歸：預測一個數字</h2>
+<p>要預測的目標 y 如果是<strong>數字</strong>（身高、房價、考試分數），就是<strong>迴歸</strong>（regression）問題；如果是<strong>類別</strong>（是不是垃圾信、哪一種料理），就是<strong>分類</strong>（classification）問題。ML-For-Beginners 用的例子是：預測某個年齡的人可能多高，要用線性迴歸；判斷一道料理算不算素食，要用分類。<span class="cite">（<a href="https://github.com/microsoft/ML-For-Beginners/blob/main/translations/zh-TW/2-Regression/1-Tools/README.md">ML-For-Beginners 2.1</a>）</span></p>
+
+<h2>2. 動手：自己畫一條最好的直線</h2>
+<p>線性迴歸假設 y 和 x 之間是一條直線：</p>
+<p style="text-align:center; font-family:var(--mono); font-size:1.05rem">預測的 y = <span style="color:var(--curve)">a</span> × x + <span style="color:var(--curve)">b</span></p>
+<p><span style="color:var(--curve)">a</span> 是<strong>斜率</strong>（x 每多 1，y 多多少），<span style="color:var(--curve)">b</span> 是<strong>截距</strong>（x = 0 時 y 是多少）。訓練模型，就是找出最好的 a 和 b。</p>
+<p>「最好」是什麼意思？每個點到直線的垂直距離（紅色虛線）就是那個點的<strong>誤差</strong>。把所有誤差<strong>平方後取平均</strong>，得到 <strong>MSE</strong>（mean squared error，均方誤差）。MSE 越小，直線越貼近資料。</p>
+
+<div class="widget line-fit" data-seed="3" data-n="24"></div>
+
+<p><strong>步驟一</strong>：拖兩個滑桿，盡量把 MSE 壓低。先別按「讓模型自己算」。</p>
+<p><strong>步驟二</strong>：按「顯示平均值基準線」。這條水平線代表一個完全不看 x、永遠猜 y 平均值的「懶惰模型」。把你的直線調成跟它重疊（斜率 0、截距對齊），看 R² 變多少。</p>
+<p><strong>步驟三</strong>：按「讓模型自己算」，跟你調的結果比一比。</p>
+
+<details class="recall">
+<summary>為什麼誤差要先平方，不直接相加？想好再點開</summary>
+<p>誤差有正有負（點在線的上面或下面），直接相加會互相抵銷：一條歪得離譜的線，總誤差也可能是 0。平方之後全部變成正數，而且<strong>大的誤差被放大</strong>，模型會特別努力避免離譜的錯。</p>
+</details>
+
+<p>按下「讓模型自己算」時，模型不是像你一樣反覆嘗試。Scikit-learn 的 <code>LinearRegression</code> 直接解出讓誤差平方和最小的係數，這叫<strong>最小平方法</strong>（least squares）。<span class="cite">（<a href="https://scikit-learn.org/stable/modules/linear_model.html#ordinary-least-squares">scikit-learn · Ordinary Least Squares</a>）</span></p>
+
+<h2>3. 讀懂 R²：跟「永遠猜平均」比</h2>
+<p>MSE 的單位是「y 的單位的平方」，數字大小很難直覺判斷好壞。所以常會另外看 <strong>R²</strong>（決定係數），它把你的模型拿去跟剛剛那個懶惰模型比：</p>
+<dl class="terms">
+<dt>R² = 1</dt><dd>完美預測，每個點都在線上</dd>
+<dt>R² = 0</dt><dd>跟「永遠猜平均值」一樣，等於 x 完全沒派上用場</dd>
+<dt>R² &lt; 0</dt><dd>比永遠猜平均還差，模型反而在扯後腿</dd>
+</dl>
+<p>Scikit-learn 文件的說法是：最好的分數是 1.0，也可能是負的；一個不看輸入特徵、永遠預測 y 平均值的常數模型，R² 會是 0。<span class="cite">（<a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.r2_score.html">scikit-learn · r2_score</a>）</span></p>
+
+<details class="recall">
+<summary>步驟二裡，你的直線跟平均線重疊時 R² 是多少？為什麼？</summary>
+<p>接近 0。因為那時你的模型就「是」懶惰模型，跟它比當然沒有進步。</p>
+</details>
+
+<h2>4. 在你的電腦上訓練第一個模型</h2>
+<p>換成真實資料。Scikit-learn 內建一份糖尿病資料集：442 位病人，10 個特徵（年齡、性別、BMI、血壓和 6 項血液檢驗），目標 y 是<strong>一年後的病情惡化程度</strong>。<span class="cite">（<a href="https://scikit-learn.org/stable/datasets/toy_dataset.html#diabetes-dataset">scikit-learn · Diabetes dataset</a>）</span> ML-For-Beginners 2.1 用的也是這份資料。</p>
+<p>環境已經幫你準備好了。在終端機執行：</p>
+<pre><code>cd ~/claude-new-taipei/ai/ml-learning
+.venv/bin/python exercises/0002_diabetes.py</code></pre>
+<p>程式只用 BMI 一個特徵，切出 1/3 當測試集，訓練一個 <code>LinearRegression</code>，印出學到的斜率、截距，以及訓練集和測試集的 MSE、R²，並把圖存成 <code>exercises/0002_bmi.png</code>。</p>
+
+<h3>任務 1：跑起來，讀數字</h3>
+<p>記下測試集的 R²，然後回答下面這題再展開。</p>
+<details class="recall">
+<summary>對答案：你應該看到的數字，以及它代表什麼</summary>
+<p>斜率約 972.9、截距約 150.3；測試集 R² 約 <strong>0.316</strong>，訓練集約 0.356。數字不同的話，先確認沒改過 <code>random_state=42</code>。</p>
+<p>R² 0.32 代表：只看 BMI，比「永遠猜平均」好一些，但病情惡化的變化大部分還是沒被解釋到。訓練和測試分數接近，沒有過度擬合的跡象，問題比較像是<strong>只靠一個特徵資訊不夠</strong>。</p>
+</details>
+
+<h3>任務 2：哪個特徵最有用？</h3>
+<p>打開 <code>exercises/0002_diabetes.py</code>，把 <code>FEATURE = "bmi"</code> 改成其他欄位（<code>age</code>、<code>sex</code>、<code>bp</code>、<code>s1</code>～<code>s6</code>），每個都跑一次。哪一個單獨使用時測試 R² 最高？哪一個幾乎是 0？</p>
+<details class="recall">
+<summary>做完再對答案</summary>
+<p>測試集 R² 最高的是 <code>s5</code>（約 0.44），其次是 <code>bmi</code>（約 0.32）。<code>sex</code> 幾乎是 0，單獨用它跟猜平均沒兩樣。</p>
+<p>有個值得注意的地方：<code>s5</code> 的<strong>訓練</strong> R² 只有約 0.26，比 <code>bmi</code> 的 0.36 低，測試分數卻比較高。測試集只有 146 筆，切到哪些病人會讓分數浮動不小。換一個 <code>random_state</code>，排名可能就變了。資料少的時候，一次切分的分數別看得太死，之後會教更可靠的<strong>交叉驗證</strong>。</p>
+</details>
+
+<h3>挑戰：全部特徵一起用</h3>
+<p>把 <code>X = X_all[:, [col]]</code> 改成 <code>X = X_all</code>（畫圖那幾行會出錯，可以先刪掉）。R² 變多少？</p>
+<details class="recall">
+<summary>做完再對答案</summary>
+<p>訓練和測試 R² 都約 <strong>0.51</strong>。多個特徵合起來，能解釋的變化比任何單一特徵都多。這時模型就不是一條直線，而是 10 個斜率加一個截距，但原理完全一樣。</p>
+</details>
+
+<h2>5. 跟你的目標有什麼關係</h2>
+<p>這份資料是典型的<strong>表格資料預測數字</strong>。線性迴歸訓練只要一瞬間，學到的每個斜率都看得懂（例如 BMI 的斜率是正的，代表 BMI 越高、惡化程度預測值越高）。之後學到「什麼時候該用 LLM、什麼時候用傳統機器學習」時，這種<strong>快、便宜、可解釋</strong>的特性會是重要的判斷依據。</p>
+
+<h2>6. 測驗</h2>
+<p>不要往回翻。</p>
+<div class="quiz" data-quiz="l2"></div>
+<h3>課後小測驗</h3>
+<div class="quiz" data-quiz="post"></div>
+<p class="cite">題目改編自 ML-For-Beginners〈Introduction to Regression〉課後小測驗。原本第一題考過度擬合，跟本堂的複習題重複，所以拿掉了。</p>
+
+<h2>延伸閱讀</h2>
+<p><strong>主要教材</strong>：ML-For-Beginners 第 2 章第 1 課〈使用 Python 與 Scikit-learn 建立迴歸模型入門〉，用的就是同一份糖尿病資料。它的環境安裝那段可以跳過，這裡已經幫你裝好了。</p>
+<ul>
+<li><a href="https://github.com/microsoft/ML-For-Beginners/blob/main/translations/zh-TW/2-Regression/1-Tools/README.md">GitHub 繁中版</a> · <a href="https://github.com/microsoft/ML-For-Beginners/blob/main/2-Regression/1-Tools/README.md">英文原版</a> · <a href="https://youtu.be/2xkXL5EUpS0">影片：第一個線性迴歸專案</a></li>
+<li>想看 R² 的圖解：<a href="https://www.youtube.com/@statquest">StatQuest</a> 頻道搜尋「R-squared」</li>
+</ul>
+<p>重點整理在 <a href="../reference/regression-metrics.html">速查表：線性迴歸與評估指標</a>。</p>
+
+<div class="ask">💬 <strong>有任何看不懂的地方，直接回到 Claude Code 問我。</strong>程式跑不起來、數字跟對答案的不一樣，都把畫面貼給我。也請告訴我複習題和測驗各答對幾題，我會記錄下來安排下一堂。</div>
+
+<nav class="lesson-nav"><a href="0001-train-vs-test.html">← 0001 訓練資料與測試資料</a><a href="../reference/regression-metrics.html">速查表 →</a></nav>
+</main>
+
+<script>
+window.QUIZZES = {
+review: [
+  { q: "模型的訓練分數 0.98、測試分數 0.55，最可能是什麼狀況？",
+    opts: ["擬合不足", "過度擬合", "表現正常"], answer: 1,
+    why: "訓練很高、測試明顯低，代表模型背下了訓練資料，沒學到能推廣的規律。擬合不足的話，兩個分數都會偏低。" },
+  { q: "測試集應該在什麼時候使用？",
+    opts: ["每次訓練完都可以", "資料不夠時就可以", "只在最後評估時用"], answer: 2,
+    why: "如果一邊看測試分數一邊調模型，測試集就變成另一份訓練資料，分數不再代表模型面對新資料的表現。" },
+  { q: "在 Lesson 0001 的模擬器裡，複雜度從 0 拉到 11，訓練誤差會怎麼變？",
+    opts: ["一路往下降", "先降後上升", "幾乎不改變"], answer: 0,
+    why: "越複雜的曲線越能貼合訓練點，到 11 時穿過全部 12 個點，訓練誤差接近 0。先降後升的是測試誤差。" }
+],
+pre: [
+  { q: "下面哪一個是數值變數？",
+    opts: ["血型", "身高", "性別"], answer: 1,
+    why: "身高是可以比大小、做加減的數字。血型和性別是類別。" },
+  { q: "下面哪一個是類別變數？",
+    opts: ["心跳", "體重", "血型"], answer: 2,
+    why: "血型只有 A、B、O、AB 幾種類別，沒有大小之分。心跳和體重都是數字。" },
+  { q: "下面哪一個屬於迴歸問題？",
+    opts: ["預測學生期末考的分數", "判斷信件是否為垃圾信", "判斷一個人的血型種類"], answer: 0,
+    why: "期末考分數是數字，屬於迴歸。垃圾信和血型都是預測類別，屬於分類。" }
+],
+l2: [
+  { q: "只用一個特徵的線性迴歸模型，訓練完實際學到的是什麼？",
+    opts: ["所有訓練資料點的位置", "一條直線的斜率和截距", "每一個特徵的平均數值"], answer: 1,
+    why: "模型只存下 a（斜率）和 b（截距）兩個數字，訓練資料本身不會被記住。預測時就是算 a × x + b。" },
+  { q: "模型在測試集上的 R² 是 0，代表什麼？",
+    opts: ["預測完全正確無誤", "比亂猜還要差很多", "跟一直猜平均一樣"], answer: 2,
+    why: "R² 是跟「永遠預測 y 平均值」的模型比較。等於 0 表示沒有比它好，特徵沒派上用場。比它差時 R² 會是負的。" },
+  { q: "計算 MSE 時，為什麼誤差要先平方？",
+    opts: ["讓數字變得比較好看", "讓計算速度變得更快", "讓正負誤差不會抵銷"], answer: 2,
+    why: "點在線上方是正誤差、下方是負誤差，直接相加會抵銷。平方後都變正數，而且大的誤差會被放大。" },
+  { q: "糖尿病資料只用 BMI 時測試 R² 約 0.32，用全部 10 個特徵約 0.51。這代表什麼？",
+    opts: ["多個特徵能解釋更多", "模型一定是過度擬合", "BMI 完全沒有用處"], answer: 0,
+    why: "多個特徵合起來解釋了更多變化。訓練和測試分數接近，不是過度擬合；BMI 單獨也有 0.32，不是沒用。" }
+],
+post: [
+  { q: "從一堆特徵中挑出最重要的那幾個，這個過程叫做？",
+    opts: ["特徵擷取", "特徵選擇", "特徵縮放"], answer: 1,
+    why: "特徵選擇是從原有特徵中挑一部分；特徵擷取是用原有特徵組合出新特徵（ML-For-Beginners 1.4）。任務 2 你一個一個試欄位，就是最陽春的特徵選擇。" },
+  { q: "用 train_test_split 把資料按比例切成訓練集和測試集，這種驗證方式叫做？",
+    opts: ["保留驗證", "交叉驗證", "留一驗證"], answer: 0,
+    why: "保留一部分資料當測試集，叫保留驗證（hold-out validation）。交叉驗證會輪流切好幾次再平均，之後的課會教。" }
+]
+};
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/line-fit.js"></script>
+</body>
+</html>

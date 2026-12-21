@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>迴歸指標速查</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<p class="kicker">Reference · 速查表</p>
+<h1>線性迴歸與評估指標</h1>
+<p class="lede">出自 <a href="../lessons/0002-linear-regression.html">Lesson 0002</a>。</p>
+
+<h2>迴歸還是分類？</h2>
+<dl class="terms">
+<dt>迴歸 <span class="en">regression</span></dt><dd>目標 y 是數字：房價、分數、惡化程度</dd>
+<dt>分類 <span class="en">classification</span></dt><dd>目標 y 是類別：垃圾信與否、料理種類</dd>
+</dl>
+
+<h2>線性迴歸學到什麼</h2>
+<p style="font-family:var(--mono)">預測的 y = a × x + b</p>
+<dl class="terms">
+<dt>斜率 a <span class="en">coef_</span></dt><dd>x 每多 1，預測的 y 多多少。多個特徵時每個特徵各一個</dd>
+<dt>截距 b <span class="en">intercept_</span></dt><dd>x 全部為 0 時的預測值</dd>
+<dt>最小平方法 <span class="en">least squares</span></dt><dd>找出讓誤差平方和最小的 a、b</dd>
+</dl>
+<p class="cite">依據：<a href="https://scikit-learn.org/stable/modules/linear_model.html#ordinary-least-squares">scikit-learn · Ordinary Least Squares</a></p>
+
+<h2>評估指標</h2>
+<table style="width:100%; border-collapse:collapse; font-family:var(--sans); font-size:.95rem">
+<thead><tr style="text-align:left; border-bottom:1px solid var(--rule)"><th style="padding:.4rem">指標</th><th>意思</th><th>怎麼看</th></tr></thead>
+<tbody>
+<tr style="border-bottom:1px solid var(--rule)"><td style="padding:.4rem"><strong>MSE</strong></td><td>誤差平方的平均</td><td>越小越好；單位是 y 的平方，難直覺判斷</td></tr>
+<tr style="border-bottom:1px solid var(--rule)"><td style="padding:.4rem"><strong>R²</strong></td><td>跟「永遠猜平均」比好多少</td><td>1 完美；0 跟猜平均一樣；負數比猜平均還差</td></tr>
+</tbody>
+</table>
+<p class="cite">依據：<a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.r2_score.html">scikit-learn · r2_score</a></p>
+
+<h2>程式碼骨架</h2>
+<pre><code>from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.33, random_state=42)
+model = LinearRegression().fit(X_train, y_train)
+
+model.coef_, model.intercept_          # 學到的斜率、截距
+pred = model.predict(X_test)
+mean_squared_error(y_test, pred)       # MSE
+r2_score(y_test, pred)                 # R²</code></pre>
+
+<h2>糖尿病資料的參考數字</h2>
+<p><code>random_state=42</code>、<code>test_size=0.33</code> 時的測試集 R²：</p>
+<dl class="terms">
+<dt>只用 bmi</dt><dd>約 0.32</dd>
+<dt>只用 s5</dt><dd>約 0.44（測試集小，排名會隨切法浮動）</dd>
+<dt>只用 sex</dt><dd>約 0.00</dd>
+<dt>全部 10 個</dt><dd>約 0.51</dd>
+</dl>
+</main>
+</body>
+</html>

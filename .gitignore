@@ -1,0 +1,3 @@
+.venv/
+exercises/*.png
+__pycache__/
