@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>向量與相似度速查</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<p class="kicker">Reference · 速查表</p>
+<h1>向量、距離與相似度</h1>
+<p class="lede">出自 <a href="../lessons/0007-kmeans.html">Lesson 0007</a>。</p>
+
+<h2>基本概念</h2>
+<dl class="terms">
+<dt>向量 <span class="en">vector</span></dt><dd>一排數字。一筆資料的所有特徵排起來，就是高維空間裡的一個點</dd>
+<dt>維度 <span class="en">dimension</span></dt><dd>向量有幾個數字。食譜 383 維；常見的文字 embedding 有幾百到幾千維</dd>
+<dt>歐氏距離 <span class="en">Euclidean</span></dt><dd>每一維的差平方加總再開根號，就是直線距離。越小越相似</dd>
+<dt>0/1 向量的距離平方</dt><dd>= 兩筆資料不一樣的特徵數。缺點：特徵少（向量短）的資料跟誰都近</dd>
+</dl>
+
+<h2>監督 vs 非監督</h2>
+<dl class="terms">
+<dt>監督式 <span class="en">supervised</span></dt><dd>有標籤（答案）：迴歸、分類</dd>
+<dt>非監督式 <span class="en">unsupervised</span></dt><dd>沒有標籤，自己找結構：分群</dd>
+</dl>
+
+<h2>K-Means</h2>
+<ol>
+<li>決定 k，隨機放 k 個中心</li>
+<li><strong>分配</strong>：每個點歸給最近的中心</li>
+<li><strong>更新</strong>：中心移到該群的平均位置</li>
+<li>重複 2–3，直到沒有點換群（收斂）</li>
+</ol>
+<dl class="terms">
+<dt>局部最佳解</dt><dd>結果取決於初始中心；<code>n_init=10</code> 跑 10 次留慣性最小的</dd>
+<dt>慣性 <span class="en">inertia</span></dt><dd>點到自己中心的距離平方總和；越小群內越緊。k 越大必然越小</dd>
+<dt>手肘法 <span class="en">elbow</span></dt><dd>慣性從陡降轉為緩降的 k</dd>
+<dt>輪廓係數 <span class="en">silhouette</span></dt><dd>−1～1；接近 1 群分得清楚，接近 0 群界模糊</dd>
+<dt>Voronoi 圖</dt><dd>每個中心「管轄」的區域</dd>
+</dl>
+<p class="cite">依據：<a href="https://scikit-learn.org/stable/modules/clustering.html#k-means">scikit-learn · K-means</a> · <a href="https://github.com/microsoft/ML-For-Beginners/blob/main/translations/zh-TW/5-Clustering/2-K-Means/README.md">ML-For-Beginners 5.2</a></p>
+
+<h2>程式碼骨架</h2>
+<pre><code>from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score
+
+km = KMeans(n_clusters=5, n_init=10, random_state=42).fit(X)
+km.labels_            # 每筆資料屬於哪一群
+km.cluster_centers_   # 每群的中心向量
+km.inertia_           # 慣性
+silhouette_score(X, km.labels_)</code></pre>
+
+<h2>料理資料的參考結果</h2>
+<dl class="terms">
+<dt>k = 5</dt><dd>韓式自成一群（87%），中式一群，印度被拆成兩群，日式沒有自己的群</dd>
+<dt>k = 2～8</dt><dd>慣性平穩下降、沒有手肘；輪廓係數都低於 0.13</dd>
+</dl>
+<p>分群找到的是「特徵相似」的群，不保證等於你心中的分類。</p>
+</main>
+</body>
+</html>

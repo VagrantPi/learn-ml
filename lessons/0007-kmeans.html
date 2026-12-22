@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>向量與 K-Means</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<p class="kicker">Lesson 0007 · 約 40 分鐘</p>
+<h1>每一筆資料都是一個點，相似就是靠得近</h1>
+<p class="lede">這堂課開始走向 embedding。你會把食譜看成高維空間裡的點，用距離衡量相似，並且在不給任何標籤的情況下，讓 K-Means 自己把資料分群。</p>
+
+<div class="goal">
+<strong>這堂課結束，你能：</strong>
+<ol style="margin:.4rem 0 0; padding-left:1.3rem">
+<li>說出<strong>監督式</strong>和<strong>非監督式</strong>學習的差別</li>
+<li>把一筆資料看成一個<strong>向量</strong>，用<strong>距離</strong>判斷兩筆資料多像</li>
+<li>一步一步說出 K-Means 怎麼分群，以及它為什麼每次結果可能不同</li>
+<li>讀懂<strong>慣性</strong>（inertia）和<strong>輪廓係數</strong>（silhouette），知道它們的限制</li>
+</ol>
+</div>
+
+<h2>先複習</h2>
+<div class="quiz" data-quiz="review"></div>
+
+<h2>課前暖身</h2>
+<div class="quiz" data-quiz="pre"></div>
+<p class="cite">題目改編自 ML-For-Beginners〈Introduction to Clustering〉課前小測驗。</p>
+
+<h2>1. 沒有標準答案的學習</h2>
+<p>前六堂的資料都有<strong>標籤</strong>（label）：病情指數、南瓜顏色、料理國別。模型從「題目 + 答案」學習，這叫<strong>監督式學習</strong>（supervised learning）。</p>
+<p><strong>分群</strong>（clustering）不給答案，只給資料，讓演算法自己找出哪些資料彼此相似、可以歸成一群。這叫<strong>非監督式學習</strong>（unsupervised learning）。ML-For-Beginners 的比喻是整理洗好的衣服：沒有人告訴你類別，你自己會把襪子、毛巾、上衣分開。<span class="cite">（<a href="https://github.com/microsoft/ML-For-Beginners/blob/main/translations/zh-TW/5-Clustering/1-Visualize/README.md">ML-For-Beginners 5.1</a>）</span></p>
+
+<h2>2. 資料是向量，相似是距離</h2>
+<p>Lesson 0006 的每道菜是一排 383 個 0 和 1。把這排數字看成座標，每道菜就是 383 維空間裡的<strong>一個點</strong>，這排數字叫<strong>向量</strong>（vector）。</p>
+<p>383 維畫不出來，但道理跟平面上一樣：兩個點<strong>越近，越相似</strong>。最常用的距離是<strong>歐氏距離</strong>（Euclidean distance），也就是平面上拿尺量的直線距離，推廣到任意維度：每一維的差平方加總，再開根號。</p>
+<details class="recall">
+<summary>兩道菜都是 0/1 向量。它們的歐氏距離「平方」，在食材上代表什麼？</summary>
+<p>每一維的差只可能是 0（兩道菜在這個食材上一樣）或 1（一道有、一道沒有），平方後還是 0 或 1。加總起來，就是<strong>兩道菜不一樣的食材有幾種</strong>。距離是一個有具體意義的數字。</p>
+</details>
+
+<h2>3. 動手：K-Means 一步一步跑</h2>
+<p>K-Means 是最常用的分群演算法。你先決定要分幾群（k），然後它反覆做兩件事：<span class="cite">（<a href="https://github.com/microsoft/ML-For-Beginners/blob/main/translations/zh-TW/5-Clustering/2-K-Means/README.md">ML-For-Beginners 5.2</a> · <a href="https://scikit-learn.org/stable/modules/clustering.html#k-means">scikit-learn · K-means</a>）</span></p>
+<ol>
+<li><strong>分配</strong>：每個點歸給離它最近的中心（×）</li>
+<li><strong>更新</strong>：每個中心移到自己那群點的<strong>平均位置</strong>（這就是 means 的由來）</li>
+</ol>
+<p>重複到再分配一次也沒有點換群，就叫<strong>收斂</strong>。</p>
+
+<div class="widget kmeans" data-seed="4" data-blobs="4" data-k="3"></div>
+
+<p><strong>步驟一</strong>：k = 3，一直按「下一步」，觀察中心怎麼移動、背景色塊怎麼變，直到收斂。背景色塊是每個中心管轄的範圍，這種圖叫 <strong>Voronoi 圖</strong>。</p>
+<p><strong>步驟二</strong>：把 k 拉到 4，按「跑到收斂」。它有沒有分出你眼睛看到的 4 團？多按幾次「重新隨機放中心」再跑，每次結果和慣性都一樣嗎？</p>
+<p><strong>步驟三</strong>：k 從 1 拉到 6，每次都跑到收斂，記下慣性。</p>
+
+<details class="recall">
+<summary>想好再點開</summary>
+<p><strong>步驟二</strong>：結果取決於中心一開始放在哪。運氣不好時，兩個中心擠在同一團，另一個中心被迫同時管兩團，這叫卡在<strong>局部最佳解</strong>。這時慣性明顯比較大。Scikit-learn 的 <code>n_init=10</code> 就是用不同起點跑 10 次，留下慣性最小的那次。</p>
+<p><strong>步驟三</strong>：k 越大，慣性一定越小（k 等於點數時是 0），所以不能直接挑慣性最小的 k。常見做法是找<strong>手肘</strong>（elbow）：慣性從快速下降轉為緩慢下降的那個 k。這份資料的手肘在 4 附近，跟眼睛看到的一致。</p>
+</details>
+
+<dl class="terms">
+<dt>慣性 <span class="en">inertia</span></dt><dd>每個點到自己中心的距離平方總和。衡量群內有多緊密，越小越緊</dd>
+<dt>輪廓係數 <span class="en">silhouette</span></dt><dd>−1 到 1。接近 1：每個點離自己群很近、離別群很遠，群分得很清楚；接近 0：群跟群之間沒有明顯界線</dd>
+</dl>
+<p class="cite">（<a href="https://scikit-learn.org/stable/modules/clustering.html#silhouette-coefficient">scikit-learn · Silhouette Coefficient</a>）</p>
+
+<h2>4. 在你的電腦上：不給標籤，料理會自己分群嗎？</h2>
+<pre><code>cd ~/claude-new-taipei/ai/ml-learning
+.venv/bin/python exercises/0007_kmeans.py</code></pre>
+<p>程式把料理欄位拿掉，只用食材向量跑 K-Means（k = 5），最後才拿真正的料理來對照。</p>
+
+<h3>任務 1：分出來的群是什麼？</h3>
+<p>看每一群的代表食材和對照表。哪些群幾乎就是某一國料理？哪一國料理沒有自己的群？</p>
+<details class="recall">
+<summary>對答案</summary>
+<p><strong>群 3</strong> 有 448 道韓式，佔這群 87%（蔥、辣椒粉、麻油）。<strong>群 1</strong> 以中式為主（醬油、薑、蔥、麻油）。<strong>群 2 和群 4</strong> 都以印度為主：群 2 是薑黃、孜然、芫荽籽的香料派，群 4 混了不少泰式。</p>
+<p><strong>日式沒有自己的群</strong>，大部分落在群 0，一個「米、油、蛋、醬油」的大雜燴。泰式也被拆散了。</p>
+<p>分群找到的是<strong>食材組合相似</strong>的群，不保證等於你心中的分類。印度料理內部本來就有不同風格，所以被拆成兩群；日式和其他國共用太多基本食材，就被併掉了。</p>
+</details>
+
+<h3>任務 2：k 該選多少？</h3>
+<p>把 <code>PART</code> 改成 <code>"B"</code>，看 k = 2～8 的慣性和輪廓係數。</p>
+<details class="recall">
+<summary>對答案</summary>
+<p>慣性從 17,810 平穩降到 15,452，<strong>找不到明顯的手肘</strong>。輪廓係數全部低於 0.13，而且 k = 2 最高。</p>
+<p>這是真實高維資料的常態：群跟群之間沒有清楚的界線，指標只能參考，沒辦法替你決定。實務上 k 常常要看用途：如果是為了「把使用者問題分成幾類，方便人工檢查」，5 群好讀就選 5。</p>
+</details>
+
+<h3>任務 3：找最像的食譜</h3>
+<p>把 <code>PART</code> 改成 <code>"C"</code>。程式用歐氏距離，找出最接近 <code>MY_RECIPE</code>（醬油、清酒、魚、米）的 5 道菜。</p>
+<details class="recall">
+<summary>對答案，並注意第 3 名之後</summary>
+<p>前兩名合理：一道日式（多了柴魚片和芝麻），一道韓式（多了大蒜、少了米），都只差 2 種食材。</p>
+<p>但第 3～5 名是「只有魚」的韓式和「只有米」的中式、泰式。它們只跟你的食譜共用 1 種食材，卻因為<strong>食材很少、不一樣的地方也就少</strong>，距離反而很近。歐氏距離會受「向量有多長」影響。下一堂會介紹只看<strong>方向</strong>、不看長度的<strong>餘弦相似度</strong>，它正是 embedding 搜尋用的方法。</p>
+</details>
+
+<h2>5. 跟你的目標有什麼關係</h2>
+<p>Embedding 就是把文字變成向量，讓「意思相近」的文字在空間中靠得近。這堂課的東西全部可以直接搬過去：</p>
+<dl class="terms">
+<dt>向量搜尋</dt><dd>RAG 找相關文件 = 找離問題最近的文件向量（任務 3 做的事）</dd>
+<dt>分群</dt><dd>把幾千則使用者提問的 embedding 做 K-Means，看大家都在問哪幾類事情</dd>
+<dt>限制</dt><dd>分出來的群要靠人解讀，不一定等於你想要的分類；k 也沒有標準答案</dd>
+</dl>
+<p>openai-cookbook 的 <code>examples/Clustering.ipynb</code> 就是對評論的 embedding 做 K-Means，下一堂會用到同一套概念。</p>
+
+<h2>6. 測驗</h2>
+<div class="quiz" data-quiz="l7"></div>
+<h3>課後小測驗</h3>
+<div class="quiz" data-quiz="post"></div>
+<p class="cite">題目改編自 ML-For-Beginners〈K-Means Clustering〉課後小測驗。</p>
+
+<h2>延伸閱讀</h2>
+<p><strong>主要教材</strong>：ML-For-Beginners 第 5 章第 2 課〈K-Means 分群〉，用奈及利亞音樂資料示範手肘法和輪廓係數。可以把它的資料換進練習程式試試。</p>
+<ul>
+<li>5.2 K-Means：<a href="https://github.com/microsoft/ML-For-Beginners/blob/main/translations/zh-TW/5-Clustering/2-K-Means/README.md">GitHub 繁中版</a> · <a href="https://github.com/microsoft/ML-For-Beginners/blob/main/5-Clustering/2-K-Means/README.md">英文原版</a></li>
+<li>5.1 分群入門：<a href="https://github.com/microsoft/ML-For-Beginners/blob/main/translations/zh-TW/5-Clustering/1-Visualize/README.md">GitHub 繁中版</a></li>
+<li><a href="https://scikit-learn.org/stable/modules/clustering.html#k-means">scikit-learn · K-means</a>：演算法說明與 <code>n_init</code> 的用途</li>
+</ul>
+<p>重點整理在 <a href="../reference/vectors-similarity.html">速查表：向量、距離與相似度</a>。</p>
+
+<div class="ask">💬 <strong>有任何看不懂的地方，直接回到 Claude Code 問我。</strong>「向量」和「維度」如果還是很抽象，跟我說，我可以多做一個例子。</div>
+
+<nav class="lesson-nav"><a href="0006-cuisines.html">← 0006 端到端專案</a><a href="0008-embeddings.html">0008 Embedding 與向量搜尋 →</a></nav>
+</main>
+
+<script>
+window.QUIZZES = {
+review: [
+  { q: "多類別分類報告裡，哪一個平均讓每一類一樣重要？",
+    opts: ["weighted 平均", "macro 平均", "整體準確率"], answer: 1,
+    why: "macro 平均是各類直接平均，不看筆數；weighted 依筆數加權，跟準確率一樣被多數類主導。" },
+  { q: "SMOTE 合成資料應該在什麼時候做？",
+    opts: ["切分之後，只對訓練集", "切分之前，對全部資料", "訓練之後，對測試集"], answer: 0,
+    why: "先合成再切，測試集會混進從訓練資料延伸出來的樣本，分數偏樂觀，這是資料外洩。" },
+  { q: "兩個模型交叉驗證 0.803 ± 0.020 和 0.798 ± 0.022，該怎麼說？",
+    opts: ["前者明顯比較好", "後者明顯比較好", "分不出明顯高下"], answer: 2,
+    why: "差距 0.005 遠小於標準差 0.02，在波動範圍內。" }
+],
+pre: [
+  { q: "下面哪一個是日常生活中的分群？",
+    opts: ["照食譜一步一步煮菜", "把洗好的衣服分類收好", "按清單去超市買東西"], answer: 1,
+    why: "沒人告訴你類別，你依相似程度把衣服分堆，這就是分群。照食譜和照清單都是依現成指示做事。" },
+  { q: "分群屬於哪一種學習？",
+    opts: ["監督式學習", "非監督式學習", "強化式學習"], answer: 1,
+    why: "分群不需要標籤（標準答案），所以是非監督式。" },
+  { q: "K-Means 的 k 代表什麼？",
+    opts: ["要分成幾群", "要跑幾輪", "資料的維度"], answer: 0,
+    why: "k 是群數，要事先決定。跑幾輪由收斂決定，維度由資料決定。" }
+],
+l7: [
+  { q: "K-Means 的「更新」步驟做了什麼？",
+    opts: ["每個點改歸最近的中心", "隨機重新放所有中心", "中心移到群的平均位置"], answer: 2,
+    why: "更新：中心移到自己那群點的平均位置。每個點找最近中心是「分配」步驟。" },
+  { q: "同一份資料、同一個 k，跑兩次 K-Means 結果不同。最可能的原因？",
+    opts: ["初始中心位置不同", "資料在途中被改了", "演算法出現了錯誤"], answer: 0,
+    why: "K-Means 結果取決於初始中心，可能卡在局部最佳解。n_init 多跑幾次留最好的就是為了這個。" },
+  { q: "為什麼不能直接挑慣性最小的 k？",
+    opts: ["慣性的計算不準確", "k 越大慣性一定越小", "慣性只適用於二維"], answer: 1,
+    why: "群越多，每個點離自己中心越近。k 等於點數時慣性是 0，但那毫無意義。所以要找手肘。" },
+  { q: "用 0/1 食材向量的歐氏距離找相似食譜，有什麼問題？",
+    opts: ["計算的速度太慢", "食材少的菜容易被排前", "結果每次都不一樣"], answer: 1,
+    why: "食材少的菜跟誰的「不同之處」都少，距離自然近，即使它幾乎沒有共用食材。下一堂的餘弦相似度可以改善這點。" }
+],
+post: [
+  { q: "Voronoi 圖呈現的是什麼？",
+    opts: ["每群內部的變異程度", "每個中心與它的管轄區", "每一輪中心移動的距離"], answer: 1,
+    why: "Voronoi 圖把平面切成區塊，每一塊裡的點都離同一個中心最近。就是互動圖的背景色塊。" },
+  { q: "慣性（inertia）衡量的是什麼？",
+    opts: ["群與群之間分得多開", "演算法跑了多少輪", "每群內部有多緊密"], answer: 2,
+    why: "慣性是每個點到自己中心的距離平方總和，越小代表群內越緊密。群與群分得多開要看輪廓係數。" },
+  { q: "使用 K-Means 之前，必須先決定 k。",
+    opts: ["正確", "錯誤"], answer: 0,
+    why: "K-Means 不會自己決定群數，你必須給 k。手肘法和輪廓係數可以幫忙挑。" }
+]
+};
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/kmeans.js"></script>
+</body>
+</html>
