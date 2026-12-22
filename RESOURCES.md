@@ -17,6 +17,12 @@
 - 本機 `~/WS/ai/openai-cookbook`
   Use for: embedding、分群、RAG 評估的實作 notebook。
 
+- [Introduction to Information Retrieval, Ch. 8](https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-in-information-retrieval-1.html) — Stanford 免費線上教科書，檢索評估（precision/recall 用在排序結果）的源頭。0009 主要教材
+- [Google · Rules of Machine Learning](https://developers.google.com/machine-learning/guides/rules-of-ml) — 實務經驗法則，第一條「沒有 ML 也能上線」。0010 引用
+- [Google · ML Problem Framing](https://developers.google.com/machine-learning/problem-framing) — 先定義問題與成功指標，再選方法
+- [OpenAI · Evals guide](https://platform.openai.com/docs/guides/evals) — 建評估資料集、模型評分
+- [Lost in the Middle（arXiv 2307.03172）](https://arxiv.org/abs/2307.03172) — LLM 對長 context 中段資訊利用較差，說明 RAG 的 k 不是越大越好
+
 ## Wisdom (Communities)
 
 - [r/learnmachinelearning](https://www.reddit.com/r/learnmachinelearning/)
@@ -28,5 +34,5 @@
 
 ## Gaps
 
-- 還缺一份高品質的「LLM vs 傳統機器學習怎麼選」的一手資料，教到 mission 第一項時要補找
+- 「LLM vs 傳統機器學習怎麼選」仍沒有單一權威來源。0010 是用 Rules of ML、Problem Framing、openai-cookbook 的混合做法範例，加上本課程的評估觀念拼出來的判斷框架；找到更好的一手資料再補
 - 還缺繁體中文的社群（台灣的機器學習社群），之後補找

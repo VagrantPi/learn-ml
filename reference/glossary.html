@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>機器學習術語表</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<p class="kicker">Reference · 術語表</p>
+<h1>術語表</h1>
+<p class="lede">課程裡的每個術語，一句話解釋，加上第一次出現的課。課程之後新增的內容會沿用這裡的譯名。</p>
+
+<h2>資料與流程</h2>
+<dl class="terms">
+<dt>特徵 <span class="en">feature</span></dt><dd>輸入欄位，模型拿來做判斷的資訊（<a href="../lessons/0001-train-vs-test.html">0001</a>）</dd>
+<dt>標籤／目標 <span class="en">label / target</span></dt><dd>要預測的答案（0001）</dd>
+<dt>訓練集 <span class="en">training set</span></dt><dd>給模型學的資料（0001）</dd>
+<dt>測試集 <span class="en">test set</span></dt><dd>最後只看一次、評估用的資料（0001）</dd>
+<dt>驗證集 <span class="en">validation set</span></dt><dd>用來做選擇（模型、特徵、門檻）的資料（<a href="../lessons/0005-cross-validation.html">0005</a>）</dd>
+<dt>開發集／保留集 <span class="en">dev / holdout</span></dt><dd>評估集版的驗證集與測試集（<a href="../lessons/0009-retrieval-eval.html">0009</a>）</dd>
+<dt>交叉驗證 <span class="en">cross-validation</span></dt><dd>資料分 k 份輪流當測試，回報平均 ± 標準差（0005）</dd>
+<dt>分層 <span class="en">stratified</span></dt><dd>切分時讓每份的類別比例跟整體一致（0005）</dd>
+<dt>one-hot 編碼 <span class="en">one-hot encoding</span></dt><dd>每個類別變成一個 0/1 欄位（<a href="../lessons/0003-logistic-regression.html">0003</a>）</dd>
+<dt>資料外洩 <span class="en">data leakage</span></dt><dd>測試資料的資訊流進訓練，讓分數偏樂觀（<a href="../lessons/0006-cuisines.html">0006</a>）</dd>
+<dt>類別不平衡 <span class="en">class imbalance</span></dt><dd>某些類別的資料遠少於其他類別（<a href="../lessons/0004-confusion-matrix.html">0004</a>）</dd>
+<dt>學習曲線 <span class="en">learning curve</span></dt><dd>標註資料量 vs 模型表現的曲線（<a href="../lessons/0010-llm-or-ml.html">0010</a>）</dd>
+<dt>錯誤分析 <span class="en">error analysis</span></dt><dd>逐筆看模型錯在哪，找出原因（0010）</dd>
+</dl>
+
+<h2>模型行為</h2>
+<dl class="terms">
+<dt>過度擬合 <span class="en">overfitting</span></dt><dd>背下訓練資料（含雜訊），訓練分數高、測試分數低（0001）</dd>
+<dt>擬合不足 <span class="en">underfitting</span></dt><dd>模型太簡單，訓練和測試分數都低（0001）</dd>
+<dt>基準線 <span class="en">baseline</span></dt><dd>最簡單的做法（猜平均、猜多數），模型至少要贏它（<a href="../lessons/0002-linear-regression.html">0002</a>、0003）</dd>
+<dt>局部最佳解 <span class="en">local optimum</span></dt><dd>演算法卡在不是最好的結果，K-Means 會因初始中心而發生（<a href="../lessons/0007-kmeans.html">0007</a>）</dd>
+</dl>
+
+<h2>模型</h2>
+<dl class="terms">
+<dt>迴歸 <span class="en">regression</span></dt><dd>預測一個數字（0002）</dd>
+<dt>分類 <span class="en">classification</span></dt><dd>預測一個類別（0002）</dd>
+<dt>多類別／多標籤 <span class="en">multiclass / multilabel</span></dt><dd>從多類中選一個／一筆可屬於多類（0006）</dd>
+<dt>線性迴歸 <span class="en">linear regression</span></dt><dd>預測 = a × x + b，用最小平方法找 a、b（0002）</dd>
+<dt>斜率、截距 <span class="en">coef_, intercept_</span></dt><dd>線性模型學到的數字（0002）</dd>
+<dt>邏輯迴歸 <span class="en">logistic regression</span></dt><dd>線性分數經 sigmoid 變成機率，用於分類（0003）</dd>
+<dt>門檻 <span class="en">threshold</span></dt><dd>機率 ≥ 門檻判為正類；依錯誤成本決定（0003）</dd>
+<dt>監督式／非監督式 <span class="en">supervised / unsupervised</span></dt><dd>有標籤／沒有標籤的學習（0007）</dd>
+<dt>分群 <span class="en">clustering</span></dt><dd>不給標籤，把相似資料歸成一群（0007）</dd>
+<dt>K-Means</dt><dd>反覆「分配到最近中心、中心移到平均」的分群演算法（0007）</dd>
+</dl>
+
+<h2>評估指標</h2>
+<dl class="terms">
+<dt>MSE <span class="en">mean squared error</span></dt><dd>誤差平方的平均（0002）</dd>
+<dt>R² <span class="en">coefficient of determination</span></dt><dd>跟永遠猜平均比好多少；0 一樣、負數更差（0002）</dd>
+<dt>準確率 <span class="en">accuracy</span></dt><dd>判對的比例；類別不平衡時會騙人（0003）</dd>
+<dt>混淆矩陣 <span class="en">confusion matrix</span></dt><dd>TP、FP、FN、TN 四格（0004）</dd>
+<dt>偽陽性 <span class="en">false positive</span></dt><dd>誤報：實際不是，模型說是（0004）</dd>
+<dt>偽陰性 <span class="en">false negative</span></dt><dd>漏抓：實際是，模型說不是（0004）</dd>
+<dt>精確率 <span class="en">precision</span></dt><dd>模型說「是」的裡面有多少真的是（0004）</dd>
+<dt>召回率 <span class="en">recall</span></dt><dd>真正「是」的裡面找到多少（0004）</dd>
+<dt>F1</dt><dd>精確率與召回率的調和平均（0004）</dd>
+<dt>macro／weighted 平均</dt><dd>各類等權平均／依筆數加權平均（0006）</dd>
+<dt>慣性 <span class="en">inertia</span></dt><dd>點到自己群中心的距離平方總和（0007）</dd>
+<dt>輪廓係數 <span class="en">silhouette</span></dt><dd>−1～1，群分得多清楚（0007）</dd>
+<dt>recall@k／precision@k</dt><dd>檢索前 k 名的召回率／精確率（0009）</dd>
+</dl>
+
+<h2>向量與 LLM 應用</h2>
+<dl class="terms">
+<dt>向量 <span class="en">vector</span></dt><dd>一排數字；一筆資料就是高維空間的一個點（0007）</dd>
+<dt>歐氏距離 <span class="en">Euclidean distance</span></dt><dd>直線距離，會受向量長度影響（0007）</dd>
+<dt>餘弦相似度 <span class="en">cosine similarity</span></dt><dd>只看夾角：1 同向、0 垂直（<a href="../lessons/0008-embeddings.html">0008</a>）</dd>
+<dt>正規化 <span class="en">normalization</span></dt><dd>把向量縮放到長度 1（0008）</dd>
+<dt>embedding</dt><dd>模型把文字轉成的稠密向量，意思相近則相近（0008）</dd>
+<dt>稀疏／稠密向量 <span class="en">sparse / dense</span></dt><dd>大多是 0（TF-IDF）／每維都有值（embedding）（0008）</dd>
+<dt>TF-IDF</dt><dd>依詞出現次數與稀有程度給權重的字面向量（0008）</dd>
+<dt>切段 <span class="en">chunking</span></dt><dd>把長文件切成段落再向量化（0008）</dd>
+<dt>RAG</dt><dd>檢索相關段落，再交給 LLM 生成回答（0008）</dd>
+<dt>混合搜尋 <span class="en">hybrid search</span></dt><dd>embedding 加關鍵字比對（0008）</dd>
+<dt>評估集／ground truth</dt><dd>問題加上人工標註的正確答案（0009）</dd>
+<dt>LLM 評審 <span class="en">LLM-as-a-judge</span></dt><dd>用 LLM 打分；它本身是分類器，要先驗證（0009）</dd>
+<dt>零樣本分類 <span class="en">zero-shot classification</span></dt><dd>不用標註資料就做分類（0010）</dd>
+<dt>蒸餾 <span class="en">distillation</span></dt><dd>用大模型的輸出訓練小模型（0010）</dd>
+</dl>
+</main>
+</body>
+</html>

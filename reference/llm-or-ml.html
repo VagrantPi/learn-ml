@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM 或 ML 速查</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<p class="kicker">Reference · 速查表</p>
+<h1>LLM 還是傳統 ML</h1>
+<p class="lede">出自 <a href="../lessons/0010-llm-or-ml.html">Lesson 0010</a>。</p>
+
+<h2>第零步</h2>
+<p>規則能解決就先用規則。規則上線後累積的資料，就是之後訓練模型的標籤。<span class="cite">（<a href="https://developers.google.com/machine-learning/guides/rules-of-ml">Rules of ML #1</a>）</span></p>
+
+<h2>六個判斷問題</h2>
+<div style="overflow-x:auto">
+<table style="width:100%; border-collapse:collapse; font-family:var(--sans); font-size:.9rem; min-width:30rem">
+<thead><tr style="text-align:left; border-bottom:1px solid var(--rule)"><th style="padding:.4rem">問題</th><th style="padding:.4rem">傳統 ML</th><th style="padding:.4rem">LLM</th></tr></thead>
+<tbody>
+<tr style="border-bottom:1px solid var(--rule)"><td style="padding:.4rem">標註資料</td><td style="padding:.4rem">幾千筆以上</td><td style="padding:.4rem">很少或沒有</td></tr>
+<tr style="border-bottom:1px solid var(--rule)"><td style="padding:.4rem">輸入</td><td style="padding:.4rem">表格、數字、固定欄位</td><td style="padding:.4rem">自由文字、需理解語意</td></tr>
+<tr style="border-bottom:1px solid var(--rule)"><td style="padding:.4rem">輸出</td><td style="padding:.4rem">數字或固定類別</td><td style="padding:.4rem">生成文字</td></tr>
+<tr style="border-bottom:1px solid var(--rule)"><td style="padding:.4rem">量與延遲</td><td style="padding:.4rem">大量、毫秒級</td><td style="padding:.4rem">量小、可等秒級</td></tr>
+<tr style="border-bottom:1px solid var(--rule)"><td style="padding:.4rem">解釋與控制</td><td style="padding:.4rem">要解釋每個判斷、精準調門檻</td><td style="padding:.4rem">能人工抽查即可</td></tr>
+<tr><td style="padding:.4rem">變動頻率</td><td style="padding:.4rem">穩定、可定期重訓</td><td style="padding:.4rem">常變、改 prompt 較快</td></tr>
+</tbody>
+</table>
+</div>
+<p>常見路徑：先用 LLM 做出能動的版本 → 累積標註 → 量大或成本高時，訓練傳統模型接手。</p>
+
+<h2>混合做法</h2>
+<dl class="terms">
+<dt>向量 + 傳統分類器</dt><dd>embedding 當特徵，接邏輯迴歸等。標註例子最好多於向量維度</dd>
+<dt>零樣本分類</dt><dd>類別描述也轉 embedding，用餘弦相似度歸類，不需標籤</dd>
+<dt>LLM 標註 → 小模型</dt><dd>大模型貼標籤，訓練便宜的小模型（distillation）；人工抽查標籤品質</dd>
+<dt>RAG</dt><dd>向量搜尋找段落，LLM 寫回答</dd>
+</dl>
+<p class="cite">範例：本機 <code>~/WS/ai/openai-cookbook/examples/</code> 的 Classification_using_embeddings、Zero-shot_classification_with_embeddings、Leveraging_model_distillation_to_fine-tune_a_model</p>
+
+<h2>學習曲線</h2>
+<dl class="terms">
+<dt>還在往上爬</dt><dd>多標資料還有用</dd>
+<dt>已經平了</dt><dd>多標資料沒用，換特徵或模型</dd>
+<dt>資料很少時很低</dt><dd>傳統模型不划算，考慮 LLM 或零樣本</dd>
+</dl>
+<p>本課例子（教材段落分 9 章）：18 段 0.221 → 60 段 0.412 → 159 段 0.588，基準 0.156。</p>
+
+<h2>不管選哪條路，都要</h2>
+<ol>
+<li>有基準線</li>
+<li>測試資料沒參與任何調整（含 prompt）</li>
+<li>看混淆矩陣，不只看準確率</li>
+<li>依錯誤成本決定門檻</li>
+<li>報告附波動範圍</li>
+<li>做錯誤分析</li>
+</ol>
+</main>
+</body>
+</html>

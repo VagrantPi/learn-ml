@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM 還是傳統 ML</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<p class="kicker">Lesson 0010 · 約 45 分鐘 · 最後一堂</p>
+<h1>該呼叫 LLM，還是自己訓練一個模型？</h1>
+<p class="lede">這是 mission 的第一項，也是前九堂的總整理。你會用前面學到的每一個概念，建立一套判斷方法，並用一個實驗看見「標註資料有多少」怎麼改變答案。</p>
+
+<div class="goal">
+<strong>這堂課結束，你能：</strong>
+<ol style="margin:.4rem 0 0; padding-left:1.3rem">
+<li>面對一個需求，用六個問題判斷該用 LLM、傳統 ML，還是兩者搭配</li>
+<li>說出三種常見的混合做法</li>
+<li>解讀<strong>學習曲線</strong>：標註資料增加時，模型會進步多少</li>
+<li>不管選哪條路，都用同一套方法評估</li>
+</ol>
+</div>
+
+<h2>總複習：前九堂混在一起考</h2>
+<p>不要回去翻。題目故意打亂順序，這種混合練習比按章節複習更能檢驗你是不是真的分得清楚。</p>
+<div class="quiz" data-quiz="review"></div>
+
+<h2>1. 先問：真的需要模型嗎？</h2>
+<p>Google 的〈Rules of Machine Learning〉第一條是：<strong>不要害怕在沒有機器學習的情況下上線產品</strong>。如果幾條規則就能解決，先用規則；規則跑起來之後，你也會累積到之後訓練模型需要的資料。<span class="cite">（<a href="https://developers.google.com/machine-learning/guides/rules-of-ml">Google · Rules of Machine Learning</a>）</span></p>
+<p>確定需要模型之後，才是 LLM 還是傳統 ML 的問題。</p>
+
+<h2>2. 同一個問題，三種解法</h2>
+<p>拿 Lesson 0006 的「用食材猜料理」當例子：</p>
+<dl class="terms">
+<dt>傳統 ML</dt><dd>你做過的：2,000 多筆標註資料，訓練出 1,375 個數字的邏輯迴歸，在瀏覽器裡瞬間算完</dd>
+<dt>LLM</dt><dd>把食材清單放進 prompt，問「這是哪一國料理？」。不需要任何標註資料，今天就能用</dd>
+<dt>混合</dt><dd>用 embedding 或 LLM 處理文字，再接一個傳統模型或規則。下面細說</dd>
+</dl>
+
+<h3>三種常見的混合做法</h3>
+<dl class="terms">
+<dt>向量 + 傳統分類器</dt><dd>文字先轉成 embedding，當成特徵餵給邏輯迴歸或隨機森林。openai-cookbook 的 <code>Classification_using_embeddings.ipynb</code> 就是這樣做的。它也提醒：標註的例子最好比 embedding 的維度還多</dd>
+<dt>零樣本分類</dt><dd>不訓練。把每個類別的描述也轉成 embedding，新資料跟哪個類別描述的餘弦相似度最高，就歸到哪一類（<code>Zero-shot_classification_with_embeddings.ipynb</code>）</dd>
+<dt>LLM 標註 → 訓練小模型</dt><dd>先用大模型幫資料貼標籤，再訓練一個便宜的小模型處理大量請求。OpenAI 叫它 distillation（<code>Leveraging_model_distillation_to_fine-tune_a_model.ipynb</code>）。記得抽一批人工檢查標籤品質（Lesson 0009 的「評審也要被評估」）</dd>
+</dl>
+<p class="cite">以上 notebook 都在本機 <code>~/WS/ai/openai-cookbook/examples/</code>。RAG 本身也是混合做法：向量搜尋負責找，LLM 負責寫。</p>
+
+<h2>3. 六個判斷問題</h2>
+<div style="overflow-x:auto">
+<table style="width:100%; border-collapse:collapse; font-family:var(--sans); font-size:.9rem; min-width:34rem">
+<thead><tr style="text-align:left; border-bottom:1px solid var(--rule)"><th style="padding:.45rem">問題</th><th style="padding:.45rem">偏向傳統 ML</th><th style="padding:.45rem">偏向 LLM</th><th style="padding:.45rem">出自</th></tr></thead>
+<tbody>
+<tr style="border-bottom:1px solid var(--rule)"><td style="padding:.45rem"><strong>有多少標註資料？</strong></td><td style="padding:.45rem">幾千筆以上</td><td style="padding:.45rem">很少或沒有</td><td style="padding:.45rem">本堂練習</td></tr>
+<tr style="border-bottom:1px solid var(--rule)"><td style="padding:.45rem"><strong>輸入長什麼樣？</strong></td><td style="padding:.45rem">表格、數字、固定欄位</td><td style="padding:.45rem">自由文字、需要理解語意</td><td style="padding:.45rem">0002、0006</td></tr>
+<tr style="border-bottom:1px solid var(--rule)"><td style="padding:.45rem"><strong>輸出是什麼？</strong></td><td style="padding:.45rem">一個數字或固定類別</td><td style="padding:.45rem">要產生文字（摘要、回覆）</td><td style="padding:.45rem">0002、0003</td></tr>
+<tr style="border-bottom:1px solid var(--rule)"><td style="padding:.45rem"><strong>量和延遲？</strong></td><td style="padding:.45rem">每天幾百萬次、要毫秒回應</td><td style="padding:.45rem">量不大、可以等一兩秒</td><td style="padding:.45rem">0006</td></tr>
+<tr style="border-bottom:1px solid var(--rule)"><td style="padding:.45rem"><strong>要解釋和控制嗎？</strong></td><td style="padding:.45rem">要說明每個判斷、精準調門檻</td><td style="padding:.45rem">結果能人工抽查就好</td><td style="padding:.45rem">0003、0006</td></tr>
+<tr><td style="padding:.45rem"><strong>規則多常變？</strong></td><td style="padding:.45rem">穩定，可以定期重新訓練</td><td style="padding:.45rem">常變，改 prompt 比重新標註快</td><td style="padding:.45rem"></td></tr>
+</tbody>
+</table>
+</div>
+<p>六個答案常常不一致，這很正常。通常的路徑是：<strong>先用 LLM 快速做出能動的版本，邊用邊累積標註資料；量大或成本高到一個程度，再訓練傳統模型接手</strong>。Google 的 ML 問題定義課程也建議先清楚定義問題和成功指標，再選方法。<span class="cite">（<a href="https://developers.google.com/machine-learning/problem-framing">Google · Introduction to ML Problem Framing</a>）</span></p>
+
+<h2>4. 在你的電腦上：標註資料要多少才夠？</h2>
+<p>任務：只看一段教材文字，判斷它屬於 ML-For-Beginners 的哪一章（9 章）。做法是上面第一種混合：TF-IDF 向量 + 邏輯迴歸。</p>
+<pre><code>cd ~/claude-new-taipei/ai/ml-learning
+.venv/bin/python exercises/0010_labels.py</code></pre>
+<p>程式畫出<strong>學習曲線</strong>（learning curve）：只用 18、30、60、100、159 段標註資料訓練時，交叉驗證準確率各是多少。<span class="cite">（<a href="https://scikit-learn.org/stable/modules/learning_curve.html#learning-curve">scikit-learn · Learning curve</a>）</span></p>
+
+<h3>任務 1：讀學習曲線</h3>
+<details class="recall">
+<summary>對答案</summary>
+<p>猜最多的那一章：0.156。標註 18 段：0.221；30 段：0.257；60 段：0.412；100 段：0.477；159 段：<strong>0.588</strong>。</p>
+<p>兩個觀察：</p>
+<ul>
+<li><strong>資料少時，模型幾乎沒用</strong>。18 段（每章兩段）只比亂猜好一點。這種時候，不需要訓練資料的 LLM 很有吸引力</li>
+<li><strong>曲線還在往上爬</strong>。從 100 段到 159 段還進步了 11 個百分點，代表再多標一些資料，模型還會變好。如果曲線已經平了，多標資料就沒什麼用，該換特徵或換模型</li>
+</ul>
+</details>
+
+<h3>任務 2：錯在哪？</h3>
+<p>把 <code>PART</code> 改成 <code>"B"</code>，看模型答錯的段落。</p>
+<details class="recall">
+<summary>對答案</summary>
+<p>答錯 82 段，其中 <strong>17 段的標題是「作業」</strong>，另外還有「回顧與自學」「簡介」。每一章的「作業」段落幾乎是同一套模板文字，光看內容本來就分不出是哪一章。</p>
+<p>這是錯誤分析最有價值的發現：有些錯<strong>不是模型的問題，是題目本身沒有足夠資訊</strong>。換成 LLM 也一樣分不出來。評估時可以把這類資料拿掉，或接受它的上限。</p>
+</details>
+
+<h3>任務 3（選做）：跟 LLM 比一比</h3>
+<p>從 <code>exercises/course_search.py</code> 的 <code>load_chunks()</code> 隨機挑 20 段（跳過「作業」），把內文貼給你常用的 LLM，請它從 9 個章節名稱中選一個。算它的準確率，跟 0.588 比。</p>
+<p>注意 Lesson 0009 的教訓：如果你根據這 20 段的結果反覆修改 prompt，就要另外再挑 20 段來回報最終分數。結果告訴我，我們一起看。</p>
+
+<h2>5. 不管選哪條路，評估方法都一樣</h2>
+<p>這是整個課程最重要的一張清單：</p>
+<ol>
+<li><strong>有基準線</strong>：猜平均、猜最多的那一類、關鍵字搜尋、不用 RAG（0002、0003）</li>
+<li><strong>測試資料沒參與任何調整</strong>：模型參數、特徵、prompt、同義詞表都算（0001、0005、0009）</li>
+<li><strong>看混淆矩陣，不只看準確率</strong>，尤其是類別不平衡時（0004）</li>
+<li><strong>門檻依錯誤成本決定</strong>：漏抓和誤報哪個貴（0003、0004）</li>
+<li><strong>報告附上波動範圍</strong>：評估集小，分數就晃（0005、0009）</li>
+<li><strong>做錯誤分析</strong>：看錯在哪裡，比看總分更能知道下一步（本堂）</li>
+</ol>
+<p>LLM 的輸出也是預測，一樣適用這六條。</p>
+
+<h2>6. 情境題</h2>
+<div class="quiz" data-quiz="l10"></div>
+
+<h2>7. 課程結束之後</h2>
+<p>mission 的四項成功標準，對應到的課程：</p>
+<dl class="terms">
+<dt>判斷 LLM 或 ML</dt><dd>本堂</dd>
+<dt>看懂評估數字</dt><dd>0001、0003、0004、0005、0009</dd>
+<dt>embedding 與分群</dt><dd>0007、0008</dd>
+<dt>端到端訓練模型</dt><dd>0002、0006</dd>
+</dl>
+<p>接下來可以往這些方向走：</p>
+<ul>
+<li><strong>拿自己的專案練習</strong>：把手上 RAG 或 LLM 功能的評估方式，用第 5 節的清單檢查一遍。這是最有效的下一步</li>
+<li><strong>ML-For-Beginners 剩下的章節</strong>：第 6 章 NLP、第 7 章時間序列，都可以用這套課程的評估觀念來讀</li>
+<li><strong>社群</strong>：<a href="https://www.reddit.com/r/learnmachinelearning/">r/learnmachinelearning</a> 適合問初學問題；<a href="https://www.kaggle.com/discussions">Kaggle Discussions</a> 可以看別人怎麼做同一份資料</li>
+</ul>
+<p>所有術語整理在 <a href="../reference/glossary.html">術語表</a>，判斷方法整理在 <a href="../reference/llm-or-ml.html">速查表：LLM 還是傳統 ML</a>。</p>
+
+<div class="ask">💬 <strong>這是規劃中的最後一堂。</strong>請告訴我總複習和情境題各答對幾題，以及哪幾堂覺得最難。我會依你的回饋決定要補強哪裡、或往哪個新方向開課。</div>
+
+<nav class="lesson-nav"><a href="0009-retrieval-eval.html">← 0009 評估檢索</a><a href="../reference/glossary.html">術語表 →</a></nav>
+</main>
+
+<script>
+window.QUIZZES = {
+review: [
+  { q: "訓練分數 0.99、測試分數 0.62，最可能是？",
+    opts: ["擬合不足", "過度擬合", "資料太多"], answer: 1,
+    why: "訓練很高、測試明顯低，模型背下了訓練資料。（0001）" },
+  { q: "線性迴歸的測試 R² 是 0，代表？",
+    opts: ["跟猜平均值一樣好", "模型預測完全正確", "模型比猜平均還差"], answer: 0,
+    why: "R² 是跟永遠猜平均比。0 代表沒有比它好；比它差會是負數。（0002）" },
+  { q: "篩檢疾病，最怕漏掉病人。門檻應該怎麼調？",
+    opts: ["往上拉高", "往下拉低", "固定 0.5"], answer: 1,
+    why: "門檻越低，越容易判成陽性，漏抓（偽陰性）變少，召回率上升。代價是誤報變多。（0003、0004）" },
+  { q: "5 折交叉驗證裡，每筆資料當幾次測試資料？",
+    opts: ["五次", "零次", "一次"], answer: 2,
+    why: "每一折輪流當測試，每筆資料剛好一次。（0005）" },
+  { q: "SMOTE、補缺值、縮放這類前處理，應該？",
+    opts: ["切分後只用訓練集做", "切分前對全部資料做", "只對測試集單獨做"], answer: 0,
+    why: "先處理再切分，測試集的資訊會流進訓練，叫資料外洩。（0006）" },
+  { q: "K-Means 為什麼不能直接挑慣性最小的 k？",
+    opts: ["慣性只適用二維", "k 越大慣性越小", "慣性計算不精確"], answer: 1,
+    why: "群越多，每個點離中心越近，k 等於點數時慣性是 0。所以要找手肘。（0007）" },
+  { q: "OpenAI 的 embedding 已正規化成長度 1。用餘弦相似度和歐氏距離排名會？",
+    opts: ["完全一致", "完全相反", "互不相關"], answer: 0,
+    why: "長度都是 1 時，離得近等於夾角小，排名一致。（0008）" },
+  { q: "看著開發集的失敗題目加了同義詞表，開發集進步、保留集沒變。這是？",
+    opts: ["保留集太難", "評估集過度擬合", "向量維度太低"], answer: 1,
+    why: "修正只對那幾題有效，沒有推廣到新題目。（0009）" }
+],
+l10: [
+  { q: "連鎖店有五年的每日銷售表格，想預測下週每間門市的營業額。比較適合？",
+    opts: ["直接請 LLM 估計", "訓練傳統迴歸模型", "用向量搜尋找答案"], answer: 1,
+    why: "輸入是表格數字、輸出是數字、有大量歷史資料當標籤，正是傳統迴歸的強項，又快又便宜，也容易解釋。" },
+  { q: "客服每天收到兩百封長信，主管想每封都有三句話的摘要。比較適合？",
+    opts: ["訓練分類模型", "做 K-Means 分群", "呼叫 LLM 生成"], answer: 2,
+    why: "輸出是開放式的文字，只有生成模型做得到。兩百封的量，API 成本和延遲都不是問題。" },
+  { q: "支付平台每天五百萬筆交易，要在 50 毫秒內判斷是否盜刷，有多年的標註紀錄。比較適合？",
+    opts: ["訓練傳統分類模型", "每筆都呼叫 LLM", "人工逐筆來審核"], answer: 0,
+    why: "量大、要毫秒回應、有大量標籤、需要精準控制門檻和解釋判斷，傳統分類模型最合適。記得類別極度不平衡，要看召回率和精確率。" },
+  { q: "新產品剛上線，想把使用者回饋分成 8 個主題，但還沒有任何標註。現在最務實的做法？",
+    opts: ["先標一萬筆再說", "先用 LLM 零樣本分類", "先用 K-Means 分 8 群"], answer: 1,
+    why: "沒有標籤時，LLM 或 embedding 零樣本分類今天就能用。同時人工抽查、累積標註，量大之後再考慮訓練小模型。K-Means 分出的群不保證是你要的 8 個主題。" },
+  { q: "公司有三千份內部文件，員工想用自然語言問問題、得到有出處的回答。比較適合？",
+    opts: ["訓練分類模型", "只用關鍵字搜尋", "RAG：檢索加生成"], answer: 2,
+    why: "要理解問題、找相關段落、再寫出回答，正是 RAG。上線前要用標好答案的評估集量檢索的 recall@k。" }
+]
+};
+</script>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>
