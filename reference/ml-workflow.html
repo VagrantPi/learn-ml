@@ -10,7 +10,7 @@
 <main>
 <p class="kicker">Reference · 速查表</p>
 <h1>機器學習流程與訓練/測試</h1>
-<p class="lede">一頁看完。出自 <a href="../lessons/0001-train-vs-test.html">Lesson 0001</a>。</p>
+<p class="lede">一頁看完。出自 <a href="../lessons/0001-train-vs-test.html">Lesson 0001</a>、<a href="../lessons/0005-cross-validation.html">0005</a>。</p>
 
 <h2>標準流程（7 步）</h2>
 <ol>
@@ -30,7 +30,7 @@
 <dt>目標 y <span class="en">target / label</span></dt><dd>要預測的答案</dd>
 <dt>訓練集 <span class="en">training set</span></dt><dd>給模型學的資料，通常占大部分</dd>
 <dt>測試集 <span class="en">test set</span></dt><dd>保留起來、訓練時完全不碰，只用來評估</dd>
-<dt>驗證集 <span class="en">validation set</span></dt><dd>調參數時用的第三份資料（之後的課會教）</dd>
+<dt>驗證集 <span class="en">validation set</span></dt><dd>用來<strong>做選擇</strong>（特徵、模型、門檻）的資料，可以看很多次；測試集則最後只看一次</dd>
 </dl>
 
 <h2>看分數診斷</h2>
@@ -44,6 +44,15 @@
 </table>
 <p class="cite">依據：<a href="https://scikit-learn.org/stable/modules/cross_validation.html">scikit-learn · Cross-validation</a>、<a href="https://developers.google.com/machine-learning/crash-course/overfitting/overfitting">Google MLCC · Overfitting</a></p>
 
+<h2>交叉驗證</h2>
+<dl class="terms">
+<dt>為什麼</dt><dd>只切一次的測試分數會因「切到哪些資料」而晃動，資料少時特別明顯</dd>
+<dt>k 折 <span class="en">k-fold</span></dt><dd>資料分 k 份，輪流當測試，訓練 k 次，回報 k 個分數的平均 ± 標準差</dd>
+<dt>分層 <span class="en">stratified</span></dt><dd>每折的類別比例跟整體一致；分類問題的預設</dd>
+<dt>正確用法</dt><dd>先切出測試集放著，在訓練資料上用交叉驗證做選擇，最後才用測試集評估一次</dd>
+</dl>
+<p class="cite">依據：<a href="https://scikit-learn.org/stable/modules/cross_validation.html">scikit-learn · Cross-validation</a></p>
+
 <h2>程式碼骨架</h2>
 <pre><code>from sklearn.model_selection import train_test_split
 
@@ -51,10 +60,15 @@ X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42)
 
 model.fit(X_train, y_train)
-model.score(X_test, y_test)   # 只有這個分數算數</code></pre>
+model.score(X_test, y_test)   # 只有這個分數算數
+
+from sklearn.model_selection import KFold, cross_val_score
+cv = KFold(n_splits=5, shuffle=True, random_state=42)
+scores = cross_val_score(model, X_train, y_train, cv=cv)  # 分類可加 scoring="recall"
+print(f"{scores.mean():.3f} ± {scores.std():.3f}")</code></pre>
 
 <h2>LLM 應用的版本</h2>
-<p>調 prompt 或 RAG 時用的問題集＝你的訓練資料。另外留一組<strong>調整時從不看</strong>的問題，最後只用它判斷好壞。</p>
+<p>調 prompt 或 RAG 時用的問題集＝你的訓練資料。另外留一組<strong>調整時從不看</strong>的問題，最後只用它判斷好壞。評估集小時分數會晃，兩個 prompt 差幾分不一定是真的差距。</p>
 </main>
 </body>
 </html>

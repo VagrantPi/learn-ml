@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>交叉驗證</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<p class="kicker">Lesson 0005 · 約 35 分鐘</p>
+<h1>換一種切法，冠軍就換人</h1>
+<p class="lede">Lesson 0002 裡，s5 打敗了 BMI。這堂課會發現那可能只是運氣，並學會用交叉驗證得到比較可靠的分數。</p>
+
+<div class="goal">
+<strong>這堂課結束，你能：</strong>
+<ol style="margin:.4rem 0 0; padding-left:1.3rem">
+<li>解釋為什麼只切一次的測試分數會晃動</li>
+<li>說出 <strong>k 折交叉驗證</strong>怎麼切、最後的分數怎麼算</li>
+<li>分清楚<strong>驗證</strong>（用來做選擇）和<strong>測試</strong>（最後只看一次）</li>
+<li>用 <code>cross_val_score</code> 比較特徵，並看懂平均和標準差</li>
+</ol>
+</div>
+
+<h2>先複習</h2>
+<div class="quiz" data-quiz="review"></div>
+
+<h2>課前暖身</h2>
+<div class="quiz" data-quiz="pre"></div>
+<p class="cite">ML-For-Beginners 沒有獨立的交叉驗證單元，這組題目是自編的。</p>
+
+<h2>1. 伏筆：s5 真的比 BMI 好嗎？</h2>
+<p>Lesson 0002 用 <code>random_state=42</code> 切資料，單獨用 s5 的測試 R² 是 0.44，BMI 是 0.32。當時對答案裡提了一句：「測試集只有 146 筆，換一個 <code>random_state</code>，排名可能就變了。」這堂課就來驗證。</p>
+<p>問題出在：<strong>測試分數 = 模型好不好 + 這次剛好切到哪些資料</strong>。資料少的時候，後者的影響可能比前者還大。</p>
+
+<h2>2. 動手：同一份資料，切很多次</h2>
+<p>下面的資料完全固定，模型也一樣是一條直線。每按一次，就重新洗牌、換一批資料當測試集。橘點是<strong>只切一次</strong>得到的測試 R²，綠點是 <strong>5 折交叉驗證</strong>的平均 R²。</p>
+
+<div class="widget split-variance" data-seed="3" data-n="60" data-k="5"></div>
+
+<p><strong>步驟一</strong>：按幾次「洗牌切 1 次」，看橘點落在哪。一次切分的分數能拿來代表模型嗎？</p>
+<p><strong>步驟二</strong>：按「洗牌切 20 次」兩三下。比較兩排點散開的寬度，還有下面的標準差。</p>
+<p><strong>步驟三</strong>：看最下面的格子圖。5 折的 5 列裡，每一筆資料當了幾次測試集？</p>
+
+<details class="recall">
+<summary>想好再點開</summary>
+<p>單次切分的分數可能從負數跳到 0.7，散得很開。同一個模型、同一份資料，只因為切法不同，就可能被判成「很爛」或「不錯」。</p>
+<p>5 折平均散得窄很多，標準差不到一半。格子圖裡，<strong>每一筆資料剛好當一次測試集、四次訓練集</strong>，沒有資料被浪費，也沒有哪一筆特別幸運。</p>
+</details>
+
+<h2>3. k 折交叉驗證怎麼做</h2>
+<p><strong>k 折交叉驗證</strong>（k-fold cross-validation）把資料平分成 k 份：</p>
+<ol>
+<li>拿第 1 份當測試，其他 k − 1 份訓練，得到一個分數</li>
+<li>換第 2 份當測試，重新訓練，再得到一個分數</li>
+<li>重複到每一份都當過測試，得到 k 個分數</li>
+<li>回報 k 個分數的<strong>平均</strong>，以及<strong>標準差</strong>（分數晃多大）</li>
+</ol>
+<p>k 常用 5 或 10。代價是要訓練 k 次。<span class="cite">（<a href="https://scikit-learn.org/stable/modules/cross_validation.html">scikit-learn · Cross-validation</a>）</span></p>
+<p>做分類時，Scikit-learn 預設用<strong>分層</strong>（stratified）k 折：每一折裡各類別的比例都跟整體差不多。白南瓜只佔 16%，如果某一折剛好沒有白南瓜，那一折的召回率根本算不出來。</p>
+
+<h2>4. 驗證和測試是兩件事</h2>
+<p>Lesson 0001 說過：一邊看測試分數一邊調模型，測試集就不再可信。那要選特徵、選模型、選門檻時，該看什麼分數？</p>
+<dl class="terms">
+<dt>驗證 <span class="en">validation</span></dt><dd>用來<strong>做選擇</strong>：哪個特徵、哪個模型、門檻放哪。可以看很多次</dd>
+<dt>測試 <span class="en">test</span></dt><dd>選完之後，<strong>最後只看一次</strong>，回報給別人的分數</dd>
+</dl>
+<p>傳統做法是切三份：訓練、驗證、測試。資料少時，切出驗證集很浪費，所以改成：<strong>先保留測試集不動，在剩下的訓練資料上做交叉驗證來做選擇</strong>，最後再用測試集評估一次。Scikit-learn 文件的說法是：用交叉驗證時就不需要獨立的驗證集，但測試集仍然要保留到最後。<span class="cite">（<a href="https://scikit-learn.org/stable/modules/cross_validation.html">scikit-learn · Cross-validation</a> · <a href="https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets">Google MLCC · Dividing the original dataset</a>）</span></p>
+
+<details class="recall">
+<summary>你試了 50 種 prompt，每次都在同一組 30 題測試題上看分數，挑最高的那個。這個分數可信嗎？</summary>
+<p>不太可信。你用這 30 題「選」了 prompt，它們就變成驗證集了。挑出來的最高分，有一部分是剛好適合這 30 題的運氣。要知道真實表現，得拿一組<strong>沒參與挑選</strong>的題目再測一次。Lesson 0009 會再回來談這件事。</p>
+</details>
+
+<h2>5. 在你的電腦上</h2>
+<pre><code>cd ~/claude-new-taipei/ai/ml-learning
+.venv/bin/python exercises/0005_cv.py</code></pre>
+
+<h3>任務 1：s5 和 BMI 比 20 次</h3>
+<p>程式預設 <code>PART = "A"</code>，會用 20 種 <code>random_state</code> 各切一次，比較 s5 和 BMI 的測試 R²。</p>
+<details class="recall">
+<summary>對答案</summary>
+<p>s5 只贏了 <strong>7 次</strong>，BMI 贏 13 次。BMI 的分數從 0.18 晃到 0.48，同一個特徵、同一個模型，只因切法不同就差了 0.3。</p>
+<p>Lesson 0002 的 <code>random_state=42</code> 剛好是對 s5 很有利的一種切法。只切一次就宣布「s5 最好」，結論是不可靠的。</p>
+</details>
+
+<h3>任務 2：用交叉驗證排名</h3>
+<p>把 <code>PART</code> 改成 <code>"B"</code>。程式對每個特徵做 5 折交叉驗證。哪個特徵平均最高？哪個標準差最大？</p>
+<details class="recall">
+<summary>對答案</summary>
+<p>平均最高的是 <strong>BMI（0.321）</strong>，s5 第二（0.293）。s5 的標準差 0.131 是所有特徵裡最大的：5 折分別是 0.38、0.40、0.11、0.41、0.16，非常不穩定。</p>
+<p>回報分數時寫「0.29 ± 0.13」比只寫「0.29」誠實得多，讀的人馬上知道這個數字晃得很厲害。全部 10 個特徵一起用是 0.478 ± 0.085，比 Lesson 0002 單次切分的 0.51 低一點，前一次一樣是切得比較幸運。</p>
+</details>
+
+<h3>挑戰：南瓜分類器的交叉驗證</h3>
+<p>把 <code>PART</code> 改成 <code>"C"</code>，看 5 折的準確率、精確率、召回率。</p>
+<details class="recall">
+<summary>對答案</summary>
+<p>準確率平均 0.931，精確率 0.847，召回率 0.692。召回率最差的一折只有 0.58，最好的有 0.74。</p>
+<p>Lesson 0004 單次切分的召回率是 0.603，交叉驗證平均是 0.692：那次也是剛好切得比較不利。另外注意 <code>scoring="recall"</code>：交叉驗證可以直接指定你在乎的指標，不一定要看準確率。</p>
+</details>
+
+<h2>6. 跟你的目標有什麼關係</h2>
+<p>LLM 應用的評估集通常很小，幾十題很常見。這堂課的結論可以直接搬過去：</p>
+<ul>
+<li>評估集小，分數就會晃。兩個 prompt 差 3 分，可能只是題目抽樣的差異</li>
+<li>用來挑選的題目，跟最後回報分數的題目，要分開</li>
+<li>回報分數時附上波動範圍，例如多跑幾次或分幾組的標準差</li>
+</ul>
+
+<h2>7. 測驗</h2>
+<div class="quiz" data-quiz="l5"></div>
+<h3>課後小測驗</h3>
+<div class="quiz" data-quiz="post"></div>
+
+<h2>延伸閱讀</h2>
+<p><strong>主要教材</strong>：Scikit-learn 使用者指南〈Cross-validation: evaluating estimator performance〉。開頭和〈Computing cross-validated metrics〉一節就是這堂課的內容，附有訓練/驗證/測試的流程圖。</p>
+<ul>
+<li><a href="https://scikit-learn.org/stable/modules/cross_validation.html">scikit-learn · Cross-validation</a></li>
+<li><a href="https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets">Google MLCC · Dividing the original dataset</a>：驗證集與測試集的差別</li>
+<li><a href="https://www.youtube.com/@statquest">StatQuest</a> 頻道搜尋「Cross Validation」</li>
+</ul>
+<p>重點整理在 <a href="../reference/ml-workflow.html">速查表：機器學習流程</a>（已加入交叉驗證）。</p>
+
+<div class="ask">💬 <strong>有任何看不懂的地方，直接回到 Claude Code 問我。</strong>也請告訴我複習題和測驗各答對幾題。</div>
+
+<nav class="lesson-nav"><a href="0004-confusion-matrix.html">← 0004 混淆矩陣</a><a href="0006-cuisines.html">0006 端到端專案 →</a></nav>
+</main>
+
+<script>
+window.QUIZZES = {
+review: [
+  { q: "召回率的分母是什麼？",
+    opts: ["模型說是的全部", "實際是的全部", "所有資料的全部"], answer: 1,
+    why: "召回率 = TP ÷ (TP + FN)，分母是實際為正類的全部：真正是的裡面，找到了多少。" },
+  { q: "把分類門檻往上拉，通常會怎樣？",
+    opts: ["精確率升、召回率降", "精確率降、召回率升", "兩個指標都一起升"], answer: 0,
+    why: "門檻高，模型只在很有把握時才說「是」：誤報變少（精確率升），漏抓變多（召回率降）。" },
+  { q: "迴歸問題的基準模型「永遠猜平均」，R² 是多少？",
+    opts: ["1", "−1", "0"], answer: 2,
+    why: "R² 就是拿模型跟永遠猜平均的模型比。跟它一樣就是 0。" }
+],
+pre: [
+  { q: "同一個模型、同一份資料，只換了 random_state，測試分數從 0.24 變 0.48。最可能的原因？",
+    opts: ["模型的程式寫錯了", "切到的測試資料不同", "訓練過程隨機失敗"], answer: 1,
+    why: "random_state 決定哪些資料進測試集。資料少時，切到哪些資料對分數的影響可能很大。" },
+  { q: "5 折交叉驗證總共會訓練幾次模型？",
+    opts: ["5 次", "1 次", "10 次"], answer: 0,
+    why: "每一折輪流當測試集，每次都用其餘四折重新訓練，所以訓練 5 次。" },
+  { q: "下面哪一個是「驗證集」的用途？",
+    opts: ["最後回報模型的成績", "訓練模型的權重參數", "在幾個模型之間挑選"], answer: 2,
+    why: "驗證集用來做選擇（特徵、模型、門檻）。訓練用訓練集；最後回報用測試集。" }
+],
+l5: [
+  { q: "5 折交叉驗證中，每一筆資料當了幾次測試資料？",
+    opts: ["五次", "一次", "零次"], answer: 1,
+    why: "資料平分成 5 份，每份輪流當一次測試集，所以每一筆剛好當一次測試、四次訓練。" },
+  { q: "特徵 A 交叉驗證 0.30 ± 0.02，特徵 B 是 0.32 ± 0.15。比較合理的解讀是？",
+    opts: ["B 明顯優於 A", "A 明顯優於 B", "差距在波動範圍內"], answer: 2,
+    why: "B 的平均只高 0.02，但它自己就晃 ±0.15。這個差距不足以說誰比較好，而且 A 穩定得多。" },
+  { q: "要用交叉驗證挑特徵，正確的做法是？",
+    opts: ["只在訓練資料上做交叉驗證", "把測試集也一起放進交叉驗證", "在測試集上做交叉驗證挑選"], answer: 0,
+    why: "測試集要保留到最後只看一次。如果它參與了挑選，最後的測試分數就不再代表新資料上的表現。" },
+  { q: "南瓜分類器做交叉驗證時，為什麼要用分層 k 折？",
+    opts: ["讓訓練的速度更快", "讓每折類別比例一致", "讓分數變得比較高"], answer: 1,
+    why: "白南瓜只佔約 16%。分層確保每一折都有差不多比例的白南瓜，否則某一折可能幾乎沒有，召回率就算不準。" }
+],
+post: [
+  { q: "你在 30 題評估集上試了 50 種 prompt，挑出最高分 87 分。這個 87 分最可能？",
+    opts: ["低估了真實表現", "等於真實的表現", "高估了真實表現"], answer: 2,
+    why: "從 50 個裡挑最高的，等於挑中了剛好適合這 30 題的那個，分數裡含有運氣。要用沒參與挑選的新題目再測一次。" },
+  { q: "回報模型成績時，「0.48 ± 0.09」比「0.48」多告訴讀者什麼？",
+    opts: ["分數的波動大小", "模型的訓練時間", "資料的總筆數"], answer: 0,
+    why: "± 後面是標準差，代表換一批資料分數大概會晃多少。讀者能判斷兩個模型的差距是不是真的。" }
+]
+};
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/split-variance.js"></script>
+</body>
+</html>
