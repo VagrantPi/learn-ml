@@ -10,7 +10,7 @@
 <main>
 <p class="kicker">Reference · 速查表</p>
 <h1>分類與評估指標</h1>
-<p class="lede">出自 <a href="../lessons/0003-logistic-regression.html">Lesson 0003</a>。</p>
+<p class="lede">出自 <a href="../lessons/0003-logistic-regression.html">Lesson 0003</a>、<a href="../lessons/0004-confusion-matrix.html">0004</a>。</p>
 
 <h2>分類模型的兩層輸出</h2>
 <dl class="terms">
@@ -35,6 +35,31 @@
 </dl>
 <p class="cite">依據：<a href="https://scikit-learn.org/stable/modules/model_evaluation.html#dummy-estimators">scikit-learn · Dummy estimators</a></p>
 
+<h2>混淆矩陣</h2>
+<div style="overflow-x:auto"><table style="border-collapse:collapse; font-family:var(--sans); font-size:.95rem; margin:1rem 0">
+<thead><tr><th></th><th style="padding:.4rem .8rem">預測：是</th><th style="padding:.4rem .8rem">預測：否</th></tr></thead>
+<tbody>
+<tr><th style="padding:.4rem .8rem; text-align:left">實際：是</th><td style="padding:.4rem .8rem; background:var(--good-soft)">TP 真陽性</td><td style="padding:.4rem .8rem; background:var(--bad-soft)">FN 偽陰性（漏抓）</td></tr>
+<tr><th style="padding:.4rem .8rem; text-align:left">實際：否</th><td style="padding:.4rem .8rem; background:var(--bad-soft)">FP 偽陽性（誤報）</td><td style="padding:.4rem .8rem; background:var(--good-soft)">TN 真陰性</td></tr>
+</tbody></table></div>
+<p>讀法：後半（陽性/陰性）是模型說了什麼，前半（真/偽）是說得對不對。<strong>Scikit-learn 的 <code>confusion_matrix()</code> 按類別 0、1 排序，TN 在左上、TP 在右下</strong>，跟上表相反。</p>
+
+<h2>三個指標</h2>
+<dl class="terms">
+<dt>準確率 <span class="en">accuracy</span></dt><dd>(TP + TN) ÷ 全部。類別不平衡時會騙人</dd>
+<dt>精確率 <span class="en">precision</span></dt><dd>TP ÷ (TP + FP)。模型說「是」的裡面對了多少；誤報拉低它</dd>
+<dt>召回率 <span class="en">recall</span></dt><dd>TP ÷ (TP + FN)。真正「是」的裡面找到多少；漏抓拉低它</dd>
+<dt>F1</dt><dd>精確率和召回率的調和平均，兩個都高才會高</dd>
+</dl>
+<p>門檻往下：召回率升、精確率降。往上則相反。只調門檻無法兩個都拉到 1。</p>
+<p class="cite">依據：<a href="https://scikit-learn.org/stable/modules/model_evaluation.html#precision-recall-and-f-measures">scikit-learn · Precision, recall and F-measures</a> · <a href="https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall">Google MLCC</a></p>
+
+<h2>放到 RAG 檢索</h2>
+<dl class="terms">
+<dt>檢索精確率</dt><dd>撈回來的文件有多少相關；低 → LLM 被雜訊干擾</dd>
+<dt>檢索召回率</dt><dd>相關文件有多少被撈回來；低 → 需要的資訊沒進 LLM</dd>
+</dl>
+
 <h2>文字欄位怎麼餵給模型</h2>
 <dl class="terms">
 <dt>one-hot 編碼</dt><dd>每個類別變成一個 0/1 欄位；類別沒有順序時用（<code>pd.get_dummies</code>、<code>OneHotEncoder</code>）</dd>
@@ -52,7 +77,11 @@ baseline = DummyClassifier(strategy="most_frequent").fit(X_train, y_train)
 model.score(X_test, y_test)               # 準確率
 baseline.score(X_test, y_test)            # 基準線
 proba = model.predict_proba(X_test)[:, 1] # 正類機率
-pred = (proba &gt;= 0.3).astype(int)         # 自訂門檻</code></pre>
+pred = (proba &gt;= 0.3).astype(int)         # 自訂門檻
+
+from sklearn.metrics import confusion_matrix, classification_report
+confusion_matrix(y_test, pred)            # [[TN, FP], [FN, TP]]
+print(classification_report(y_test, pred)) # 每一類的精確率、召回率、F1</code></pre>
 
 <h2>南瓜資料的參考數字</h2>
 <p>預測白南瓜，<code>random_state=42</code>、<code>test_size=0.33</code>：</p>
@@ -60,6 +89,8 @@ pred = (proba &gt;= 0.3).astype(int)         # 自訂門檻</code></pre>
 <dt>懶惰模型</dt><dd>測試準確率 0.823（白南瓜只佔 15.7%）</dd>
 <dt>邏輯迴歸</dt><dd>訓練 0.950、測試 0.909</dd>
 <dt>門檻 0.5 vs 0.2</dt><dd>判成白南瓜 42 顆 vs 84 顆（實際 58 顆），準確率都是 0.909</dd>
+<dt>門檻 0.5 的混淆矩陣</dt><dd>TN 263、FP 7、FN 23、TP 35；精確率 0.833、召回率 0.603</dd>
+<dt>只用城市</dt><dd>準確率 0.823、召回率 0：就是永遠猜橘色</dd>
 </dl>
 </main>
 </body>
