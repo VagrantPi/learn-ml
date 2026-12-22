@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embedding 與向量搜尋</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<p class="kicker">Lesson 0008 · 約 40 分鐘</p>
+<h1>RAG 的「R」：把問題變成向量，找最近的文件</h1>
+<p class="lede">上一堂把食譜看成向量、用距離找相似。這堂把同一套想法用在文字上：embedding 把文字變成向量，向量搜尋找出跟問題最相似的段落。你會在自己電腦上，對整套 ML-For-Beginners 繁中教材建一個搜尋引擎。</p>
+
+<div class="goal">
+<strong>這堂課結束，你能：</strong>
+<ol style="margin:.4rem 0 0; padding-left:1.3rem">
+<li>說出 <strong>embedding</strong> 是什麼，以及它跟上一堂的食材向量差在哪</li>
+<li>解釋<strong>餘弦相似度</strong>只看方向，以及什麼時候它跟歐氏距離排名相同</li>
+<li>畫出 RAG 檢索的流程：切段、向量化、找前 k 名</li>
+<li>分辨「比對字面」和「比對意思」兩種向量，知道前者會在哪裡失敗</li>
+</ol>
+</div>
+
+<h2>先複習</h2>
+<div class="quiz" data-quiz="review"></div>
+
+<h2>課前暖身</h2>
+<div class="quiz" data-quiz="pre"></div>
+<p class="cite">ML-For-Beginners 沒有 embedding 的單元，這組題目是自編的。</p>
+
+<h2>1. Embedding：讓意思相近的文字靠在一起</h2>
+<p>上一堂的食譜向量，每一維是你看得懂的東西（有沒有醬油）。<strong>Embedding</strong> 則是由模型把一段文字轉成一個固定長度的向量，例如 1,536 個數字，每一維沒有人類能讀的意義，但整體有一個特性：<strong>意思相近的文字，向量靠得近</strong>。「怎麼退錢」和「申請退款流程」字面幾乎不同，embedding 卻會很接近。<span class="cite">（<a href="https://platform.openai.com/docs/guides/embeddings">OpenAI · Embeddings guide</a>）</span></p>
+<p>OpenAI 文件列出的用途，你前幾堂其實都碰過了：搜尋（找最近的）、分群（Lesson 0007）、分類（Lesson 0006，把 embedding 當特徵）、推薦、異常偵測。</p>
+
+<h2>2. 餘弦相似度：只看方向</h2>
+<p>上一堂任務 3 發現，歐氏距離會被<strong>向量長度</strong>影響：食材很少的菜跟誰都近。文字也一樣，向量長度可能隨文件長短、用詞多寡而變，但我們在乎的是<strong>主題</strong>，也就是方向。</p>
+<p><strong>餘弦相似度</strong>（cosine similarity）只看兩個向量的<strong>夾角</strong>：方向相同是 1，垂直是 0，相反是 −1，跟長度無關。<span class="cite">（<a href="https://scikit-learn.org/stable/modules/metrics.html#cosine-similarity">scikit-learn · Cosine similarity</a>）</span></p>
+
+<div class="widget vector-search"></div>
+
+<p><strong>步驟一</strong>：問題向量指向「退款」那一區，但很短。比較兩邊的前 3 名，歐氏距離挑中了哪些不相關的文件？</p>
+<p><strong>步驟二</strong>：在圖上點擊或拖曳，把問題移到「帳號」那一區，長短都試試。什麼時候兩種排名一致？</p>
+<p><strong>步驟三</strong>：勾選「把所有向量正規化成長度 1」，再隨便移動問題。</p>
+
+<details class="recall">
+<summary>想好再點開</summary>
+<p><strong>步驟一</strong>：歐氏距離選中了「忘記密碼怎麼辦」和「運費怎麼算」，因為它們的向量也很短，離短短的問題很近，主題卻完全不對。餘弦相似度三名都是退款相關。</p>
+<p><strong>步驟三</strong>：所有向量長度都變成 1、都在圓弧上之後，「離得近」就等於「夾角小」，<strong>兩種排名永遠一致</strong>。OpenAI 的 embedding 本身就正規化成長度 1，所以文件說用餘弦相似度或歐氏距離排出來的結果會一樣，而且餘弦相似度可以直接用內積算，比較快。</p>
+</details>
+
+<h2>3. RAG 的檢索流程</h2>
+<p>RAG（retrieval-augmented generation）的 R 就是這堂課的內容：</p>
+<ol>
+<li><strong>切段</strong>（chunking）：文件太長，切成一段一段</li>
+<li><strong>向量化</strong>：每一段轉成向量，存起來（向量資料庫做的就是這件事）</li>
+<li><strong>查詢</strong>：使用者的問題也轉成向量</li>
+<li><strong>找前 k 名</strong>：算問題和每一段的相似度，取最高的 k 段</li>
+<li>把這 k 段塞進 prompt，交給 LLM 回答（這是 G 的部分）</li>
+</ol>
+<p>openai-cookbook 的 <code>examples/Question_answering_using_embeddings.ipynb</code> 就是這個流程的完整範例，用的是真正的 OpenAI embedding。<span class="cite">（<a href="https://github.com/openai/openai-cookbook/blob/main/examples/Question_answering_using_embeddings.ipynb">openai-cookbook</a>，本機路徑 <code>~/WS/ai/openai-cookbook/examples/</code>）</span></p>
+
+<h2>4. 在你的電腦上：搜尋整套繁中教材</h2>
+<p>為了不需要 API key，這裡用 <strong>TF-IDF</strong> 當 embedding 的替身。它把每段文字變成「每兩個字出現多少、有多稀有」的向量，再正規化成長度 1。這是<strong>比對字面</strong>的向量；流程跟真正的 embedding 搜尋完全一樣，只差在「向量化」那一步。<span class="cite">（<a href="https://scikit-learn.org/stable/modules/feature_extraction.html#tfidf-term-weighting">scikit-learn · Tf–idf term weighting</a>）</span></p>
+<pre><code>cd ~/claude-new-taipei/ai/ml-learning
+.venv/bin/python exercises/0008_search.py</code></pre>
+<p>程式把 ML-For-Beginners 28 課的繁中 README 依小標題切成 199 段，建好索引，再搜尋 <code>QUERY</code>。搜尋的程式碼在 <code>exercises/course_search.py</code>，下一堂還會用到。</p>
+
+<h3>任務 1：讀搜尋結果</h3>
+<p>預設的問題是「混淆矩陣怎麼看」。看問題向量有幾維不是 0，以及前 5 名的分數。</p>
+<details class="recall">
+<summary>對答案</summary>
+<p>每段是 24,328 維的向量，問題只有 <strong>4 維</strong>不是 0（怎麼、淆矩、混淆、矩陣）。這種大部分是 0 的向量叫<strong>稀疏向量</strong>（sparse）；真正的 embedding 每一維都有值，叫<strong>稠密向量</strong>（dense）。</p>
+<p>第 1 名 0.234，正是 2.4〈通過混淆矩陣更好地理解模型〉。第 2～5 名只有 0.02～0.03，都是不相關的段落，只因為碰巧有「怎麼」這類字。<strong>搜尋永遠會回傳 k 筆</strong>，不管有沒有真的相關的。如果把 5 段全塞給 LLM，後 4 段就是雜訊，也就是 Lesson 0004 說的「精確率低」。</p>
+</details>
+
+<h3>任務 2：換一種說法</h3>
+<p>把 <code>QUERY</code> 改成「怎麼決定要分幾群」，再改成「中心點的數量怎麼決定」。</p>
+<details class="recall">
+<summary>對答案</summary>
+<p>「怎麼決定要分幾群」最高分只有 0.029，第一名是分群入門的開頭段落，真正講選 k 的 K-Means 章節根本沒上榜。繁中教材寫的是「中心點的數量」「群集數量」「肘部法則」，沒有「幾群」這兩個字。</p>
+<p>換成教材的用詞後，第 1 名變成 K-Means〈介紹〉，分數 0.277。<strong>比對字面的向量，只找得到用同樣字眼寫的文件</strong>。真正的 embedding 會把「分幾群」和「群集數量」放得很近，這正是它在 RAG 裡取代關鍵字搜尋的原因。實務上也常兩者並用（hybrid search），因為關鍵字比對在產品型號、專有名詞上反而更準。</p>
+</details>
+
+<h3>任務 3：門檻</h3>
+<p>想一想：任務 1 和任務 2 的分數，如果只保留相似度 ≥ 0.1 的段落，會留下幾段？這跟 Lesson 0003 的哪個概念一樣？</p>
+<details class="recall">
+<summary>對答案</summary>
+<p>任務 1 留 1 段，「分幾群」留 0 段，「中心點的數量」留 2 段（0.277、0.129）。這就是分類門檻：分數高於門檻才算「相關」。門檻高，塞給 LLM 的雜訊少（精確率高），但可能漏掉有用的段落（召回率低）。0.1 這個數字只適用這個 TF-IDF 索引，換成 embedding 分數的分布完全不同，要重新看資料決定。</p>
+</details>
+
+<h2>5. 跟你的目標有什麼關係</h2>
+<p>RAG 答錯時，常見的原因幾乎都可以用這堂課解釋：</p>
+<dl class="terms">
+<dt>用詞不同</dt><dd>問題和文件說法不一樣，字面比對找不到 → 用 embedding，或混合搜尋</dd>
+<dt>k 太大</dt><dd>後面幾名都是雜訊，LLM 被干擾</dd>
+<dt>k 太小</dt><dd>答案需要的段落排在第 k + 1 名，沒送進去</dd>
+<dt>切段不好</dt><dd>答案被切成兩半，或一段裡混了太多主題，向量變得模糊</dd>
+</dl>
+<p>要知道這些調整到底有沒有用，就要量。下一堂用一組標好答案的問題，算檢索的召回率和精確率。</p>
+
+<h2>6. 測驗</h2>
+<div class="quiz" data-quiz="l8"></div>
+<h3>課後小測驗</h3>
+<div class="quiz" data-quiz="post"></div>
+
+<h2>延伸閱讀</h2>
+<p><strong>主要教材</strong>：OpenAI 的 Embeddings 指南。開頭說明 embedding 是什麼、能做什麼，最後的 FAQ 解釋了為什麼建議用餘弦相似度。</p>
+<ul>
+<li><a href="https://platform.openai.com/docs/guides/embeddings">OpenAI · Embeddings guide</a></li>
+<li>本機 <code>~/WS/ai/openai-cookbook/examples/</code>：<code>Semantic_text_search_using_embeddings.ipynb</code>（最短的搜尋範例）、<code>Question_answering_using_embeddings.ipynb</code>（完整 RAG）、<code>Clustering.ipynb</code>（用 embedding 做 K-Means）</li>
+<li><a href="https://developers.google.com/machine-learning/crash-course/embeddings">Google MLCC · Embeddings</a>：從推薦系統的角度解釋 embedding</li>
+</ul>
+<p>重點整理在 <a href="../reference/vectors-similarity.html">速查表：向量、距離與相似度</a>。</p>
+
+<div class="ask">💬 <strong>有任何看不懂的地方，直接回到 Claude Code 問我。</strong>如果你有 OpenAI API key，想把練習的 TF-IDF 換成真正的 embedding 比較看看，跟我說，我幫你改程式。</div>
+
+<nav class="lesson-nav"><a href="0007-kmeans.html">← 0007 向量與分群</a><a href="0009-retrieval-eval.html">0009 評估檢索 →</a></nav>
+</main>
+
+<script>
+window.QUIZZES = {
+review: [
+  { q: "K-Means 跑了兩次結果不同，Scikit-learn 用什麼處理？",
+    opts: ["n_init 多跑幾次留最好", "把 k 自動調整到最佳", "每次都固定初始中心"], answer: 0,
+    why: "n_init 用不同初始中心跑多次，留下慣性最小的結果。" },
+  { q: "分群屬於非監督式學習，因為？",
+    opts: ["它不需要任何資料", "它的資料沒有標籤", "它不需要人調參數"], answer: 1,
+    why: "非監督式學習只給資料、不給答案（標籤），讓演算法自己找結構。" },
+  { q: "模型說「是」的裡面有多少真的是，這是？",
+    opts: ["召回率", "準確率", "精確率"], answer: 2,
+    why: "精確率 = TP ÷ (TP + FP)，分母是模型說「是」的全部。" }
+],
+pre: [
+  { q: "embedding 把一段文字變成什麼？",
+    opts: ["一組關鍵字清單", "一個數字向量", "一段簡短摘要"], answer: 1,
+    why: "embedding 是一個固定長度的數字向量，意思相近的文字向量會靠得近。" },
+  { q: "兩個向量方向完全相同、長度不同，餘弦相似度是？",
+    opts: ["1", "0", "−1"], answer: 0,
+    why: "餘弦相似度只看夾角。方向相同夾角是 0，相似度是 1，跟長度無關。" },
+  { q: "RAG 系統裡，向量搜尋負責哪一步？",
+    opts: ["產生最後的回答", "找出相關的段落", "檢查回答的正確"], answer: 1,
+    why: "R（retrieval）找相關段落，G（generation）才是 LLM 產生回答。" }
+],
+l8: [
+  { q: "向量都正規化成長度 1 之後，餘弦相似度和歐氏距離的排名會？",
+    opts: ["完全相反", "完全一致", "互不相關"], answer: 1,
+    why: "長度都是 1 時，離得近就等於夾角小，所以排名一致。OpenAI embedding 就是正規化過的。" },
+  { q: "TF-IDF 搜尋「怎麼決定要分幾群」找不到 K-Means 章節，主要原因是？",
+    opts: ["教材裡沒有寫到", "k 值設得太小了", "教材用了不同字詞"], answer: 2,
+    why: "教材寫的是「中心點的數量」「群集數量」。字面比對的向量只找得到用同樣字眼的文件。" },
+  { q: "向量搜尋的前 5 名裡，後 4 名分數都只有 0.02。最合理的處理是？",
+    opts: ["設相似度門檻過濾", "全部都塞給 LLM", "把 k 調得更大一些"], answer: 0,
+    why: "搜尋永遠回傳 k 筆，不管相不相關。設門檻能擋掉雜訊，提高送給 LLM 的段落的精確率。" },
+  { q: "稀疏向量和稠密向量的差別是？",
+    opts: ["稀疏的維度比較少", "稀疏的大多是 0", "稠密的只能是整數"], answer: 1,
+    why: "TF-IDF 是稀疏向量：幾萬維裡只有少數幾維有值。embedding 是稠密向量：每一維都有值，維度通常比較少。" }
+],
+post: [
+  { q: "RAG 答錯了，檢查發現正確段落排在第 6 名，而 k = 5。這是哪一種問題？",
+    opts: ["檢索精確率太低", "檢索召回率太低", "LLM 產生了幻覺"], answer: 1,
+    why: "相關的段落沒被撈回來，是召回率的問題。可以加大 k、改善向量或切段方式。" },
+  { q: "使用者常用產品型號查詢（例如「X-2041 規格」）。哪種搜尋比較可能找得到？",
+    opts: ["只用 embedding 搜尋", "只靠 LLM 自己回答", "加上關鍵字比對"], answer: 2,
+    why: "型號這種精確字串，關鍵字比對很準；embedding 有時會把相似但不同的型號混在一起。所以實務上常用混合搜尋。" }
+]
+};
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/vector-search.js"></script>
+</body>
+</html>

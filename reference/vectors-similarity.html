@@ -10,7 +10,7 @@
 <main>
 <p class="kicker">Reference · 速查表</p>
 <h1>向量、距離與相似度</h1>
-<p class="lede">出自 <a href="../lessons/0007-kmeans.html">Lesson 0007</a>。</p>
+<p class="lede">出自 <a href="../lessons/0007-kmeans.html">Lesson 0007</a>、<a href="../lessons/0008-embeddings.html">0008</a>。</p>
 
 <h2>基本概念</h2>
 <dl class="terms">
@@ -19,6 +19,35 @@
 <dt>歐氏距離 <span class="en">Euclidean</span></dt><dd>每一維的差平方加總再開根號，就是直線距離。越小越相似</dd>
 <dt>0/1 向量的距離平方</dt><dd>= 兩筆資料不一樣的特徵數。缺點：特徵少（向量短）的資料跟誰都近</dd>
 </dl>
+
+<h2>餘弦相似度</h2>
+<dl class="terms">
+<dt>定義</dt><dd>兩個向量夾角的餘弦：同方向 1、垂直 0、反方向 −1。只看方向，不看長度</dd>
+<dt>為什麼用它</dt><dd>文件長短會影響向量長度，但主題只跟方向有關</dd>
+<dt>正規化後</dt><dd>向量長度都是 1 時，餘弦相似度 = 內積，而且跟歐氏距離排名一致（OpenAI embedding 已正規化）</dd>
+</dl>
+
+<h2>Embedding</h2>
+<dl class="terms">
+<dt>embedding</dt><dd>模型把文字轉成固定長度的稠密向量，意思相近 → 向量相近</dd>
+<dt>稀疏 vs 稠密</dt><dd>TF-IDF：幾萬維、大多是 0、比對字面。embedding：幾百到幾千維、每維有值、比對意思</dd>
+<dt>用途</dt><dd>搜尋、分群、分類（當特徵）、推薦、異常偵測</dd>
+<dt>混合搜尋</dt><dd>embedding + 關鍵字比對；型號、專有名詞靠關鍵字比較準</dd>
+</dl>
+
+<h2>RAG 檢索流程</h2>
+<ol>
+<li>切段（chunking）</li>
+<li>每段轉成向量，存起來</li>
+<li>問題轉成向量</li>
+<li>算相似度，取前 k 名（可加相似度門檻）</li>
+<li>前 k 段放進 prompt，交給 LLM 回答</li>
+</ol>
+<dl class="terms">
+<dt>k 太大</dt><dd>雜訊多，檢索精確率低</dd>
+<dt>k 太小</dt><dd>漏掉需要的段落，檢索召回率低</dd>
+</dl>
+<p class="cite">依據：<a href="https://platform.openai.com/docs/guides/embeddings">OpenAI · Embeddings guide</a> · <a href="https://scikit-learn.org/stable/modules/metrics.html#cosine-similarity">scikit-learn · Cosine similarity</a></p>
 
 <h2>監督 vs 非監督</h2>
 <dl class="terms">
@@ -51,6 +80,14 @@ km.labels_            # 每筆資料屬於哪一群
 km.cluster_centers_   # 每群的中心向量
 km.inertia_           # 慣性
 silhouette_score(X, km.labels_)</code></pre>
+
+<h2>向量搜尋程式碼骨架</h2>
+<pre><code>from sklearn.feature_extraction.text import TfidfVectorizer
+
+vec = TfidfVectorizer(analyzer="char", ngram_range=(2, 2))  # 中文用字元 2-gram
+M = vec.fit_transform(chunks)              # 每段一列，長度已正規化為 1
+scores = (M @ vec.transform([query]).T).toarray().ravel()  # 內積 = 餘弦相似度
+top_k = scores.argsort()[::-1][:5]</code></pre>
 
 <h2>料理資料的參考結果</h2>
 <dl class="terms">
