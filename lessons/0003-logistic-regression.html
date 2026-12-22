@@ -67,7 +67,7 @@
 <h2>4. 在你的電腦上：白南瓜還是橘南瓜？</h2>
 <p>換成 ML-For-Beginners 2.4 的真實資料：美國各城市的南瓜批發紀錄。我們只留橘色和白色兩種，用城市、包裝、品種、產地、尺寸這五個欄位，預測一顆南瓜是不是<strong>白南瓜</strong>。</p>
 <p>這些欄位全都是文字。模型只吃數字，所以程式用 <strong>one-hot 編碼</strong>（one-hot encoding）把每個類別變成一個 0/1 欄位：例如「品種」有 9 種，就變成 9 個欄位，屬於哪一種那欄就是 1。ML-For-Beginners 裡也介紹了另一種編碼，適合有大小順序的欄位（例如尺寸）。<span class="cite">（<a href="https://scikit-learn.org/stable/modules/preprocessing.html#encoding-categorical-features">scikit-learn · Encoding categorical features</a>）</span></p>
-<pre><code>cd ~/claude-new-taipei/ai/ml-learning
+<pre><code>cd ~/claude-new-taipei/ai/learn-ml
 .venv/bin/python exercises/0003_pumpkins.py</code></pre>
 
 <h3>任務 1：跟懶惰模型比</h3>

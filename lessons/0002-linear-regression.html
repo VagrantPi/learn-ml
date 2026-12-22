@@ -69,7 +69,7 @@
 <h2>4. 在你的電腦上訓練第一個模型</h2>
 <p>換成真實資料。Scikit-learn 內建一份糖尿病資料集：442 位病人，10 個特徵（年齡、性別、BMI、血壓和 6 項血液檢驗），目標 y 是<strong>一年後的病情惡化程度</strong>。<span class="cite">（<a href="https://scikit-learn.org/stable/datasets/toy_dataset.html#diabetes-dataset">scikit-learn · Diabetes dataset</a>）</span> ML-For-Beginners 2.1 用的也是這份資料。</p>
 <p>環境已經幫你準備好了。在終端機執行：</p>
-<pre><code>cd ~/claude-new-taipei/ai/ml-learning
+<pre><code>cd ~/claude-new-taipei/ai/learn-ml
 .venv/bin/python exercises/0002_diabetes.py</code></pre>
 <p>程式只用 BMI 一個特徵，切出 1/3 當測試集，訓練一個 <code>LinearRegression</code>，印出學到的斜率、截距，以及訓練集和測試集的 MSE、R²，並把圖存成 <code>exercises/0002_bmi.png</code>。</p>
 

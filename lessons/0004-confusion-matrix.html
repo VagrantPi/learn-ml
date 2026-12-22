@@ -67,7 +67,7 @@
 <p>如果想用一個數字同時兼顧兩者，可以看 <strong>F1 分數</strong>：精確率和召回率的調和平均，兩個都高它才會高。<span class="cite">（<a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.f1_score.html">scikit-learn · f1_score</a>）</span></p>
 
 <h2>4. 在你的電腦上：重新檢查南瓜分類器</h2>
-<pre><code>cd ~/claude-new-taipei/ai/ml-learning
+<pre><code>cd ~/claude-new-taipei/ai/learn-ml
 .venv/bin/python exercises/0004_confusion.py</code></pre>
 <p>注意：Scikit-learn 的 <code>confusion_matrix()</code> 是<strong>列為實際、欄為預測</strong>，類別按 0、1 排序，所以 TN 在左上角、TP 在右下角。<span class="cite">（<a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html">scikit-learn · confusion_matrix</a>）</span> 上面互動圖為了好讀把正類放第一列，兩種排法都很常見，看別人的混淆矩陣前先確認軸。</p>
 

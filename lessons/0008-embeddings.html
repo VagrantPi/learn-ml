@@ -62,7 +62,7 @@
 
 <h2>4. 在你的電腦上：搜尋整套繁中教材</h2>
 <p>為了不需要 API key，這裡用 <strong>TF-IDF</strong> 當 embedding 的替身。它把每段文字變成「每兩個字出現多少、有多稀有」的向量，再正規化成長度 1。這是<strong>比對字面</strong>的向量；流程跟真正的 embedding 搜尋完全一樣，只差在「向量化」那一步。<span class="cite">（<a href="https://scikit-learn.org/stable/modules/feature_extraction.html#tfidf-term-weighting">scikit-learn · Tf–idf term weighting</a>）</span></p>
-<pre><code>cd ~/claude-new-taipei/ai/ml-learning
+<pre><code>cd ~/claude-new-taipei/ai/learn-ml
 .venv/bin/python exercises/0008_search.py</code></pre>
 <p>程式把 ML-For-Beginners 28 課的繁中 README 依小標題切成 199 段，建好索引，再搜尋 <code>QUERY</code>。搜尋的程式碼在 <code>exercises/course_search.py</code>，下一堂還會用到。</p>
 

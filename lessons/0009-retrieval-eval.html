@@ -57,7 +57,7 @@
 <p>RAG 裡通常<strong>先顧 recall</strong>：相關段落沒被撈回來，LLM 再強也答不出來。但 precision 也不能太低，研究發現 LLM 對長 context 中間的資訊利用得比較差，塞太多無關段落反而可能把答案淹沒。<span class="cite">（<a href="https://arxiv.org/abs/2307.03172">Liu et al. · Lost in the Middle</a>）</span></p>
 
 <h2>3. 在你的電腦上：評估上一堂的搜尋引擎</h2>
-<pre><code>cd ~/claude-new-taipei/ai/ml-learning
+<pre><code>cd ~/claude-new-taipei/ai/learn-ml
 .venv/bin/python exercises/0009_eval.py</code></pre>
 <p>打開 <code>exercises/0009_eval.py</code>，最上面就是評估集：20 個問題，每題標了相關段落。它分成兩組：</p>
 <dl class="terms">

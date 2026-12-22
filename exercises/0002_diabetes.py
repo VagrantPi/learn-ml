@@ -1,6 +1,6 @@
 """Lesson 0002 練習：你的第一個線性迴歸模型
 
-執行方式（在 ml-learning 資料夾裡）：
+執行方式（在 learn-ml 資料夾裡）：
     .venv/bin/python exercises/0002_diabetes.py
 
 資料：Scikit-learn 內建的糖尿病資料集，442 位病人、10 個特徵。
