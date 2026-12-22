@@ -19,3 +19,15 @@
 - 共用元件新增 `assets/line-fit.js`（手動調斜率/截距、顯示誤差、MSE、R²、平均基準線、最佳解）
 - GLOSSARY.md 還沒建立：等使用者能正確使用術語後再加入
 - ML-For-Beginners 每課有課前/課後各 3 題（`quiz-app/src/assets/translations/en.json`，id 依課程順序，1.4 = id 7/8），沒有中文版。品質偏淺、干擾選項常是湊數的，所以每堂課改寫對應的那兩組：翻成繁中、干擾選項換成合理的、選項長度一致，並註明改編出處
+
+## 課程規劃（2026-12-22 定；使用者要求逐堂完成、每堂 commit）
+對應 mission 四項成功標準：①LLM vs ML 判斷 ②評估數字 ③embedding/向量/分群 ④Scikit-learn 端到端
+- 0003 邏輯迴歸：從機率到分類（ML4B 2.4，quiz 15/16）→ ②④，新元件 `assets/threshold.js`
+- 0004 混淆矩陣、精確率、召回率（ML4B 2.4 後半，quiz 改編 16 + 自編）→ ②，重用 threshold.js 加混淆矩陣
+- 0005 交叉驗證：一次切分靠不住（sklearn CV 文件）→ ②，回收 0002 s5/bmi 排名浮動的伏筆
+- 0006 端到端專案：料理分類（ML4B 4.1–4.3，quiz 19/20、21/22）→ ④
+- 0007 向量與距離：K-Means 分群（ML4B 5.1–5.2，quiz 27/28、29/30）→ ③，新元件 `assets/kmeans.js`
+- 0008 Embedding 與向量搜尋（openai-cookbook；本機用 TF-IDF 當替身，不需 API key）→ ③，新元件 `assets/vector-search.js`
+- 0009 評估檢索：recall@k、precision@k，以及評估集也會過度擬合 → ②③
+- 0010 LLM 還是傳統 ML？＋總複習＋術語表 `reference/glossary.html` → ①
+每堂開頭放間隔複習（混合前幾堂），練習程式放 `exercises/`，資料直接讀 `~/WS/ai/ML-For-Beginners`。

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分類指標速查</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<p class="kicker">Reference · 速查表</p>
+<h1>分類與評估指標</h1>
+<p class="lede">出自 <a href="../lessons/0003-logistic-regression.html">Lesson 0003</a>。</p>
+
+<h2>分類模型的兩層輸出</h2>
+<dl class="terms">
+<dt>機率 <span class="en">predict_proba()</span></dt><dd>每一類的機率，例如「白南瓜」0.83</dd>
+<dt>門檻 <span class="en">threshold</span></dt><dd>機率 ≥ 門檻就判為正類，預設 0.5；移動門檻不用重新訓練</dd>
+<dt>類別 <span class="en">predict()</span></dt><dd>套用門檻之後的結果</dd>
+<dt>sigmoid</dt><dd>把 a × x + b 壓到 0～1 的 S 形曲線，邏輯迴歸靠它輸出機率</dd>
+</dl>
+<p class="cite">依據：<a href="https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression">scikit-learn · Logistic regression</a></p>
+
+<h2>移動門檻</h2>
+<dl class="terms">
+<dt>門檻拉低</dt><dd>更容易判成正類：漏抓變少、誤報變多</dd>
+<dt>門檻拉高</dt><dd>更難判成正類：誤報變少、漏抓變多</dd>
+<dt>放哪裡</dt><dd>看兩種錯誤哪個比較貴，是業務判斷</dd>
+</dl>
+
+<h2>基準線</h2>
+<dl class="terms">
+<dt>迴歸</dt><dd>永遠猜平均值 → R² = 0</dd>
+<dt>分類</dt><dd>永遠猜最多的那一類 → 準確率 = 那一類的比例（<code>DummyClassifier</code>）</dd>
+</dl>
+<p class="cite">依據：<a href="https://scikit-learn.org/stable/modules/model_evaluation.html#dummy-estimators">scikit-learn · Dummy estimators</a></p>
+
+<h2>文字欄位怎麼餵給模型</h2>
+<dl class="terms">
+<dt>one-hot 編碼</dt><dd>每個類別變成一個 0/1 欄位；類別沒有順序時用（<code>pd.get_dummies</code>、<code>OneHotEncoder</code>）</dd>
+<dt>次序編碼</dt><dd>依順序給 0, 1, 2…；只適合真的有大小順序的欄位，例如尺寸（<code>OrdinalEncoder</code>）</dd>
+</dl>
+
+<h2>程式碼骨架</h2>
+<pre><code>from sklearn.dummy import DummyClassifier
+from sklearn.linear_model import LogisticRegression
+
+X = pd.get_dummies(df[FEATURES])          # 文字欄位 → 0/1
+model = LogisticRegression(max_iter=1000).fit(X_train, y_train)
+baseline = DummyClassifier(strategy="most_frequent").fit(X_train, y_train)
+
+model.score(X_test, y_test)               # 準確率
+baseline.score(X_test, y_test)            # 基準線
+proba = model.predict_proba(X_test)[:, 1] # 正類機率
+pred = (proba &gt;= 0.3).astype(int)         # 自訂門檻</code></pre>
+
+<h2>南瓜資料的參考數字</h2>
+<p>預測白南瓜，<code>random_state=42</code>、<code>test_size=0.33</code>：</p>
+<dl class="terms">
+<dt>懶惰模型</dt><dd>測試準確率 0.823（白南瓜只佔 15.7%）</dd>
+<dt>邏輯迴歸</dt><dd>訓練 0.950、測試 0.909</dd>
+<dt>門檻 0.5 vs 0.2</dt><dd>判成白南瓜 42 顆 vs 84 顆（實際 58 顆），準確率都是 0.909</dd>
+</dl>
+</main>
+</body>
+</html>

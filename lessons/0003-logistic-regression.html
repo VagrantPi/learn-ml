@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>邏輯迴歸與分類</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<p class="kicker">Lesson 0003 · 約 40 分鐘</p>
+<h1>分類模型其實先算機率，再切一刀</h1>
+<p class="lede">上一堂預測數字，這一堂預測類別。你會看到分類模型真正輸出的是一個機率，而「切在哪裡」是你決定的。</p>
+
+<div class="goal">
+<strong>這堂課結束，你能：</strong>
+<ol style="margin:.4rem 0 0; padding-left:1.3rem">
+<li>說出邏輯迴歸輸出的是什麼，以及它怎麼變成類別</li>
+<li>解釋<strong>門檻</strong>（threshold）是什麼，移動它會發生什麼事</li>
+<li>拿模型的準確率跟「永遠猜最多那一類」的基準線比較</li>
+<li>用 Scikit-learn 訓練一個分類模型，並讀出每筆資料的機率</li>
+</ol>
+</div>
+
+<h2>先複習前兩堂</h2>
+<p>不要回去翻。答錯也沒關係，從記憶裡撈的過程本身就在加深印象。</p>
+<div class="quiz" data-quiz="review"></div>
+
+<h2>課前暖身</h2>
+<div class="quiz" data-quiz="pre"></div>
+<p class="cite">題目改編自 ML-For-Beginners〈Logistic Regression〉課前小測驗。原本第三題的說法有爭議，所以換成一題基準線的題目。</p>
+
+<h2>1. 名字叫迴歸，做的是分類</h2>
+<p><strong>邏輯迴歸</strong>（logistic regression）雖然名字裡有「迴歸」，卻是用來做<strong>分類</strong>的。它跟線性迴歸一樣先算 a × x + b，但最後多做一步：把結果壓進 0 到 1 之間，變成<strong>機率</strong>。負責壓縮的是一條 S 形曲線，叫 <strong>sigmoid</strong> 函數。<span class="cite">（<a href="https://github.com/microsoft/ML-For-Beginners/blob/main/translations/zh-TW/2-Regression/4-Logistic/README.md">ML-For-Beginners 2.4</a>）</span></p>
+<p>所以分類模型的輸出有兩層：</p>
+<dl class="terms">
+<dt>機率 <span class="en">predict_proba</span></dt><dd>「這封信是垃圾信」的機率 0.83</dd>
+<dt>類別 <span class="en">predict</span></dt><dd>機率 ≥ <strong>門檻</strong>（預設 0.5）就判為垃圾信，否則判為正常信</dd>
+</dl>
+<p>Scikit-learn 的 <code>predict()</code> 只給你最後的類別，<code>predict_proba()</code> 才給你機率。<span class="cite">（<a href="https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression">scikit-learn · Logistic regression</a>）</span></p>
+
+<h2>2. 動手：移動門檻</h2>
+<p>下面是 60 封信。橫軸是一個「可疑字詞分數」，上排橘點是實際的垃圾信，下排藍點是正常信。粉紅色 S 形曲線是模型算出來的機率：分數越高，模型越覺得是垃圾信。淡橘色底的區域，就是模型會判成垃圾信的範圍。</p>
+
+<div class="widget threshold" data-seed="5" data-pos="30" data-neg="30" data-pos-label="垃圾信" data-neg-label="正常信" data-x-label="可疑字詞分數" data-start="0.5"></div>
+
+<p><strong>步驟一</strong>：先看門檻 0.5。被紅圈圈起來的是判錯的點。上排左邊被圈的，是哪一種錯？</p>
+<p><strong>步驟二</strong>：把門檻拉到 0.15，再拉到 0.85。兩種情況下，被圈起來的點分別集中在哪裡？</p>
+<p><strong>步驟三</strong>：注意曲線本身<strong>完全沒動</strong>。你移動的只是「切在哪裡」，模型沒有重新訓練。</p>
+
+<details class="recall">
+<summary>門檻拉低和拉高，各會多出哪一種錯？想好再點開</summary>
+<p><strong>門檻拉低</strong>（例如 0.15）：模型很容易就喊「垃圾信」，幾乎抓到所有垃圾信，但很多正常信也被誤判，下排右邊會出現一堆紅圈。</p>
+<p><strong>門檻拉高</strong>（例如 0.85）：模型要非常確定才喊「垃圾信」，誤判的正常信變少，但很多垃圾信被放過，上排左邊會出現一堆紅圈。</p>
+<p>兩種錯沒辦法同時壓到最少。下一堂會給這兩種錯正式的名字，並學會量它們。</p>
+</details>
+
+<p>門檻要放哪裡，取決於<strong>哪一種錯比較貴</strong>。把重要客戶的信丟進垃圾桶，可能比多收幾封廣告更糟；篩檢疾病時，漏掉一個病人通常比多做一次檢查更糟。這是業務判斷，不是模型能幫你決定的。</p>
+
+<h2>3. 準確率要跟基準線比</h2>
+<p><strong>準確率</strong>（accuracy）就是判對的比例。上一堂學 R² 時，我們拿模型跟「永遠猜平均」比。分類也有對應的懶惰模型：<strong>永遠猜資料裡最多的那一類</strong>。Scikit-learn 把它做成 <code>DummyClassifier</code>，文件建議把它當成檢查模型有沒有用的基準線。<span class="cite">（<a href="https://scikit-learn.org/stable/modules/model_evaluation.html#dummy-estimators">scikit-learn · Dummy estimators</a>）</span></p>
+<details class="recall">
+<summary>如果 90% 的信都是正常信，「永遠猜正常信」的準確率是多少？</summary>
+<p>90%。一個什麼都沒學的模型就有 90% 準確率，所以你的模型拿到 91% 時，不能直接說它很厲害。</p>
+</details>
+
+<h2>4. 在你的電腦上：白南瓜還是橘南瓜？</h2>
+<p>換成 ML-For-Beginners 2.4 的真實資料：美國各城市的南瓜批發紀錄。我們只留橘色和白色兩種，用城市、包裝、品種、產地、尺寸這五個欄位，預測一顆南瓜是不是<strong>白南瓜</strong>。</p>
+<p>這些欄位全都是文字。模型只吃數字，所以程式用 <strong>one-hot 編碼</strong>（one-hot encoding）把每個類別變成一個 0/1 欄位：例如「品種」有 9 種，就變成 9 個欄位，屬於哪一種那欄就是 1。ML-For-Beginners 裡也介紹了另一種編碼，適合有大小順序的欄位（例如尺寸）。<span class="cite">（<a href="https://scikit-learn.org/stable/modules/preprocessing.html#encoding-categorical-features">scikit-learn · Encoding categorical features</a>）</span></p>
+<pre><code>cd ~/claude-new-taipei/ai/ml-learning
+.venv/bin/python exercises/0003_pumpkins.py</code></pre>
+
+<h3>任務 1：跟懶惰模型比</h3>
+<p>記下三個數字：懶惰模型的測試準確率、邏輯迴歸的訓練準確率、測試準確率。</p>
+<details class="recall">
+<summary>對答案</summary>
+<p>懶惰模型 <strong>0.823</strong>，邏輯迴歸訓練 0.950、測試 <strong>0.909</strong>。</p>
+<p>白南瓜只佔 15.7%，所以永遠猜橘色就有 82% 準確率。邏輯迴歸的 91% 要跟 82% 比，而不是跟 0% 比。它確實有學到東西，但進步幅度沒有「91%」字面上看起來那麼大。訓練比測試高 4 個百分點，有一點點過度擬合，但不嚴重。</p>
+</details>
+
+<h3>任務 2：讀機率</h3>
+<p>看印出來的前 8 筆。哪幾筆模型最沒把握？</p>
+<details class="recall">
+<summary>對答案</summary>
+<p>第 6、7 筆（0.295、0.393）。它們實際上都是橘南瓜，在門檻 0.5 下都判對了，但模型其實有點猶豫。如果門檻是 0.3，第 7 筆就會被判錯。只看 <code>predict()</code> 的結果，你永遠看不到這種「差一點就錯」的資訊。</p>
+</details>
+
+<h3>任務 3：移動門檻</h3>
+<p>把程式裡的 <code>THRESHOLD = 0.5</code> 改成 <code>0.2</code> 再跑一次。判成白南瓜的數量和準確率怎麼變？</p>
+<details class="recall">
+<summary>對答案</summary>
+<p>判成白南瓜從 <strong>42 顆變成 84 顆</strong>（實際有 58 顆），準確率卻都是 <strong>0.909</strong>。</p>
+<p>兩個模型的行為差這麼多，準確率卻一模一樣。這代表準確率把兩種不同的錯混在一起算了：門檻 0.5 時主要是漏抓白南瓜，0.2 時主要是把橘南瓜誤判成白的。下一堂的混淆矩陣就是要把這兩種錯拆開來看。</p>
+</details>
+
+<h2>5. 跟你的目標有什麼關係</h2>
+<p>你用 LLM 做分類時（例如判斷客服訊息要不要轉真人），其實也會遇到同一件事。有些 API 能回傳 token 的 log 機率，你也可以請模型輸出信心分數，再自己決定門檻。不管模型是邏輯迴歸還是 LLM，「先有分數、再切一刀、切在哪裡看錯誤成本」這個結構都一樣。</p>
+
+<h2>6. 測驗</h2>
+<p>不要往回翻。</p>
+<div class="quiz" data-quiz="l3"></div>
+<h3>課後小測驗</h3>
+<div class="quiz" data-quiz="post"></div>
+<p class="cite">原本的課後小測驗考的是混淆矩陣，留到下一堂當課前暖身。這裡換成本堂的重點。</p>
+
+<h2>延伸閱讀</h2>
+<p><strong>主要教材</strong>：ML-For-Beginners 第 2 章第 4 課〈邏輯迴歸預測分類〉，用的就是同一份南瓜資料。後半段的混淆矩陣和 ROC 曲線可以先跳過，下一堂會教。</p>
+<ul>
+<li><a href="https://github.com/microsoft/ML-For-Beginners/blob/main/translations/zh-TW/2-Regression/4-Logistic/README.md">GitHub 繁中版</a> · <a href="https://github.com/microsoft/ML-For-Beginners/blob/main/2-Regression/4-Logistic/README.md">英文原版</a> · <a href="https://youtu.be/KpeCT6nEpBY">影片：理解邏輯迴歸</a></li>
+<li>想看 sigmoid 和門檻的圖解：<a href="https://developers.google.com/machine-learning/crash-course/logistic-regression">Google MLCC · Logistic regression</a></li>
+</ul>
+<p>重點整理在 <a href="../reference/classification-metrics.html">速查表：分類與評估指標</a>。</p>
+
+<div class="ask">💬 <strong>有任何看不懂的地方，直接回到 Claude Code 問我。</strong>也請告訴我複習題和測驗各答對幾題，我會記錄下來調整後面的課。</div>
+
+<nav class="lesson-nav"><a href="0002-linear-regression.html">← 0002 第一個線性迴歸</a><a href="0004-confusion-matrix.html">0004 混淆矩陣 →</a></nav>
+</main>
+
+<script>
+window.QUIZZES = {
+review: [
+  { q: "線性迴歸在測試集上的 R² 是負數，代表什麼？",
+    opts: ["模型完美預測測試集", "比一直猜平均值還差", "跟一直猜平均值一樣"], answer: 1,
+    why: "R² 是跟「永遠預測平均值」比。0 代表一樣，負數代表比它還差。" },
+  { q: "一個模型訓練分數和測試分數都很低，最可能是？",
+    opts: ["擬合不足", "過度擬合", "資料外洩"], answer: 0,
+    why: "兩個都低，代表模型連訓練資料都沒學好，太簡單或特徵不夠。過度擬合是訓練高、測試低。" },
+  { q: "只用一個特徵的線性迴歸，訓練完存下了什麼？",
+    opts: ["全部的訓練資料", "每筆資料的誤差", "一個斜率一個截距"], answer: 2,
+    why: "模型只記住 a 和 b 兩個數字，預測時算 a × x + b。" }
+],
+pre: [
+  { q: "下面哪一個問題適合用邏輯迴歸？",
+    opts: ["預測下個月會賣幾張票", "判斷一顆蘋果熟了沒有", "預測明天傍晚的氣溫"], answer: 1,
+    why: "熟或沒熟是兩個類別，屬於分類問題。票數和氣溫都是數字，屬於迴歸。" },
+  { q: "除了二元分類，邏輯迴歸還有哪兩種變形？",
+    opts: ["多元與次序", "多元與基數", "主成分與次序"], answer: 0,
+    why: "多元（multinomial）處理三個以上的類別，例如橘、白、條紋；次序（ordinal）處理有順序的類別，例如 S、M、L。" },
+  { q: "資料中 95% 是正常交易。永遠猜「正常」的模型，準確率大約多少？",
+    opts: ["大約 50%", "大約 5%", "大約 95%"], answer: 2,
+    why: "永遠猜最多的那一類，準確率就等於那一類的比例。所以 95% 準確率可能什麼都沒學到。" }
+],
+l3: [
+  { q: "邏輯迴歸的 predict_proba() 輸出的是什麼？",
+    opts: ["每一類的機率", "最後的類別名稱", "每個特徵的權重"], answer: 0,
+    why: "predict_proba 給每一類的機率；predict 才是依門檻轉換後的類別；權重存在 coef_ 裡。" },
+  { q: "把門檻從 0.5 拉低到 0.2，會發生什麼事？",
+    opts: ["模型會重新訓練一次", "判成正類的變得更多", "判成正類的變得更少"], answer: 1,
+    why: "門檻越低，越容易超過，所以更多資料被判成正類。模型的機率曲線完全不變。" },
+  { q: "南瓜練習中，邏輯迴歸測試準確率 0.909，懶惰模型 0.823。該怎麼解讀？",
+    opts: ["模型沒學到任何東西", "模型準確到可以直接上線", "模型有進步但沒那麼多"], answer: 2,
+    why: "白南瓜只佔約 16%，永遠猜橘色就有 82%。模型比基準線好約 9 個百分點，有學到東西，但不能只看 91% 這個數字。" },
+  { q: "門檻 0.5 和 0.2 的準確率都是 0.909，但判成白南瓜的數量差一倍。這說明什麼？",
+    opts: ["兩個門檻完全等價", "準確率混合了兩種錯", "準確率計算有錯誤"], answer: 1,
+    why: "一個主要是漏抓白南瓜，一個主要是把橘南瓜誤判成白的。準確率只算總錯誤數，看不出是哪一種錯。" }
+],
+post: [
+  { q: "分類的門檻應該放在哪裡，主要取決於什麼？",
+    opts: ["兩種錯誤的成本", "資料筆數的多寡", "模型訓練的時間"], answer: 0,
+    why: "漏抓和誤報哪個比較貴，是業務判斷。篩檢疾病通常寧可多誤報；垃圾信過濾通常寧可多漏抓。" },
+  { q: "模型只吃數字。「品種」這種文字欄位要怎麼處理？",
+    opts: ["直接刪掉不要用", "用 one-hot 編碼", "隨便給每類一個數字"], answer: 1,
+    why: "one-hot 把每個類別變成一個 0/1 欄位。隨便給數字（例如甲=1、乙=2、丙=3）會讓模型以為丙比甲「大」，只有類別真的有順序時才適合。" }
+]
+};
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/threshold.js"></script>
+</body>
+</html>
