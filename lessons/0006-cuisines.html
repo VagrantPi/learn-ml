@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>端到端料理分類</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<p class="kicker">Lesson 0006 · 約 50 分鐘</p>
+<h1>從一份食譜資料，走完整個機器學習流程</h1>
+<p class="lede">前五堂學的東西，這堂全部用上：看資料、切測試集、交叉驗證選模型、最後只看一次測試集、讀懂多類別的評估報告。做完之後，你訓練的模型會在網頁上直接跑給你看。</p>
+
+<div class="goal">
+<strong>這堂課結束，你能：</strong>
+<ol style="margin:.4rem 0 0; padding-left:1.3rem">
+<li>照正確順序走完一個分類專案，不讓測試集提早曝光</li>
+<li>處理<strong>類別不平衡</strong>，並說出 <code>class_weight="balanced"</code> 在做什麼</li>
+<li>讀懂多類別的 <code>classification_report</code>，分清楚 <strong>macro</strong> 和 <strong>weighted</strong> 平均</li>
+<li>解釋為什麼你的模型可以只用一張係數表就在瀏覽器裡跑起來</li>
+</ol>
+</div>
+
+<h2>先複習</h2>
+<div class="quiz" data-quiz="review"></div>
+
+<h2>課前暖身</h2>
+<div class="quiz" data-quiz="pre"></div>
+<p class="cite">題目改編自 ML-For-Beginners〈Classification 1〉課前小測驗。原本第二題的干擾選項是「豬會飛嗎？」，換成了合理的選項。</p>
+
+<h2>1. 資料：一道菜就是一排 0 和 1</h2>
+<p>ML-For-Beginners 第 4 章的資料有 2,448 道亞洲料理（中式、印度、日式、韓式、泰式），每一欄是一種食材，用了就是 1、沒用就是 0。這就是 Lesson 0003 的 <strong>one-hot</strong>，資料已經編好了。<span class="cite">（<a href="https://github.com/microsoft/ML-For-Beginners/blob/main/translations/zh-TW/4-Classification/1-Introduction/README.md">ML-For-Beginners 4.1</a>）</span></p>
+<p>要預測的是五選一，叫<strong>多類別分類</strong>（multiclass classification）：每道菜被分到幾個類別中的<strong>其中一個</strong>。跟它容易搞混的是<strong>多標籤</strong>（multilabel）：一筆資料可以同時屬於好幾類，例如一篇文章同時標「AI」和「法律」。<span class="cite">（<a href="https://scikit-learn.org/stable/modules/multiclass.html">scikit-learn · Multiclass and multioutput</a>）</span></p>
+
+<h3>類別不平衡</h3>
+<p>韓式有 799 道，泰式只有 289 道。Lesson 0004 學過，不平衡時模型容易偏向多數類。ML-For-Beginners 4.1 用 SMOTE 這個套件<strong>合成</strong>假的少數類資料來補齊。這堂改用一個不用裝新套件的做法：</p>
+<dl class="terms">
+<dt><code>class_weight="balanced"</code></dt><dd>訓練時，少數類的每一筆錯誤算得比較重。泰式筆數約是韓式的 1/3，猜錯一道泰菜的懲罰就約是韓式的 3 倍</dd>
+</dl>
+<p class="cite">（<a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html">scikit-learn · LogisticRegression 的 class_weight 參數</a>）</p>
+
+<details class="recall">
+<summary>ML-For-Beginners 是先用 SMOTE 補資料、再切訓練/測試集。這個順序有什麼風險？</summary>
+<p>SMOTE 合成的假資料是從真資料「內插」出來的。先合成再切分，測試集裡可能出現從訓練資料延伸出來的樣本，模型等於提前看過類似的題目，測試分數會偏樂觀。</p>
+<p>原則是：<strong>任何會從資料學東西的前處理（補資料、補缺值、縮放），都要在切分之後、只用訓練集做</strong>。這種測試資料的資訊偷偷流進訓練的狀況叫<strong>資料外洩</strong>（data leakage）。<span class="cite">（<a href="https://scikit-learn.org/stable/common_pitfalls.html#data-leakage">scikit-learn · Common pitfalls: data leakage</a>）</span></p>
+</details>
+
+<h2>2. 多類別的評估報告</h2>
+<p>多類別時，精確率和召回率是<strong>每一類各算一次</strong>：把「日式」當正類、其他當負類算一次，再把「韓式」當正類算一次，依此類推。要合成一個數字有兩種平均：</p>
+<dl class="terms">
+<dt>macro 平均</dt><dd>五類直接平均，每一類一樣重要。少數類表現差會明顯拉低它</dd>
+<dt>weighted 平均</dt><dd>依每一類的筆數加權。多數類主導，跟準確率很接近</dd>
+</dl>
+<p>如果你在乎「每一種料理都要認得出來」，就看 macro。<span class="cite">（<a href="https://scikit-learn.org/stable/modules/model_evaluation.html#multiclass-and-multilabel-classification">scikit-learn · Multiclass and multilabel classification</a>）</span></p>
+<p>混淆矩陣也從 2×2 變成 5×5。對角線是判對的，對角線以外的每一格告訴你「什麼被誤認成什麼」。</p>
+
+<h2>3. 在你的電腦上：完整流程</h2>
+<pre><code>cd ~/claude-new-taipei/ai/ml-learning
+.venv/bin/python exercises/0006_cuisines.py</code></pre>
+<p>程式分成 6 段，打開檔案對照著看。重點是順序：<strong>第 2 段切出測試集之後，一直到第 5 段才碰它</strong>。中間所有比較都只用訓練資料做交叉驗證。</p>
+
+<h3>任務 1：選模型</h3>
+<p>看第 3 段的表。四個候選模型各自的準確率和 macro 召回率是多少？如果只看準確率會選誰？只看 macro 召回率呢？</p>
+<details class="recall">
+<summary>對答案</summary>
+<p>猜最多的那一類：準確率 0.326、macro 召回率 0.200（五類只認得一類）。邏輯迴歸 0.803 / 0.762，平衡權重版 0.798 / 0.775，隨機森林 0.794 / 0.737。</p>
+<p>看準確率會選一般的邏輯迴歸，看 macro 召回率會選平衡權重版。但想想 Lesson 0005：兩者的差距（0.005、0.013）都<strong>小於標準差</strong>（約 0.02），其實分不出高下。程式選平衡權重版，理由是我們在乎每種料理都被認出來，而且它跟一般版一樣簡單。差距在波動範圍內時，選更簡單或更符合目標的那個就好，不必硬說它「比較準」。</p>
+</details>
+
+<h3>任務 2：讀測試報告</h3>
+<p>看第 5 段。哪一種料理最難認？它最常被誤認成什麼？測試集準確率跟交叉驗證估計的差多少？</p>
+<details class="recall">
+<summary>對答案</summary>
+<p><strong>日式</strong>最難：召回率 0.677，96 道裡有 13 道被當成中式、12 道被當成韓式。反過來，韓式也有 20 道被誤認成日式。醬油、米、清酒這些食材三國都用，光看「有沒有用」很難分。印度料理最好認（召回率 0.955），孜然、優格、羅望子、小荳蔻、薑黃在印度類的係數最大，幾乎是它的專屬標記。</p>
+<p>測試準確率 0.796，交叉驗證估計 0.798，幾乎一樣。這代表交叉驗證給的估計是可信的，你沒有在選模型的過程中偷看測試集。</p>
+</details>
+
+<h3>任務 3：預測你自己的食譜</h3>
+<p>把 <code>MY_RECIPE</code> 換成別的食材組合（欄位名稱是英文，用底線連接，例如 <code>fish_sauce</code>、<code>lime_juice</code>）。也可以直接用下面的網頁版。</p>
+
+<h2>4. 你的模型，在網頁上跑</h2>
+<p>下面這個元件裡跑的，就是你剛剛選定的那個平衡權重邏輯迴歸。點食材，看機率怎麼變。</p>
+
+<div class="widget recipe-classifier" data-start="soy_sauce,sake,fish,rice"></div>
+
+<p>它沒有連到任何伺服器。整個模型是 274 種食材 × 5 種料理 = 1,370 個係數，加上 5 個截距，存在一個 13 KB 的檔案裡。預測時，把你選的食材在每種料理的係數加起來、加上截距，再換算成機率。跟 Lesson 0002 的「預測 = a × x + b」是同一件事，只是現在有 274 個 x、5 組 a。</p>
+<details class="recall">
+<summary>試試看：按「全部清除」，什麼都不選時哪一類機率最高？這個機率可信嗎？</summary>
+<p>印度約 38%，最多的韓式反而只有 28%。分數只剩截距，而「一種食材都沒有的食譜」在訓練資料裡從來沒出現過。模型在沒見過的地方給出的機率，只是係數的外插，不代表任何合理判斷。</p>
+<p>這是個通則：<strong>輸入跟訓練資料差很多時，模型照樣會給出一個看起來很有把握的數字</strong>。LLM 也一樣。再試試只放「大蒜」：韓式跳到 43%，因為大蒜在這份資料的韓式料理裡特別常見。</p>
+</details>
+
+<h2>5. 跟你的目標有什麼關係</h2>
+<p>同樣的任務，你也可以把食材清單丟給 LLM，問它這是哪國料理。比較一下：</p>
+<dl class="terms">
+<dt>這個模型</dt><dd>需要 2,000 多筆有標註的資料；1,375 個數字、在瀏覽器裡瞬間算完、不花 API 費用；每個判斷都能用係數解釋</dd>
+<dt>LLM</dt><dd>不需要任何訓練資料，立刻能用；看得懂「味噌」「泡菜」這種沒在欄位裡的食材；但每次呼叫有成本和延遲，判斷理由較難驗證</dd>
+</dl>
+<p>Lesson 0010 會把這個比較整理成一套判斷方法。</p>
+
+<h2>6. 測驗</h2>
+<div class="quiz" data-quiz="l6"></div>
+<h3>課後小測驗</h3>
+<div class="quiz" data-quiz="post"></div>
+<p class="cite">前兩題改編自 ML-For-Beginners〈Classification 1〉與〈Classification 2〉課後小測驗。</p>
+
+<h2>延伸閱讀</h2>
+<p><strong>主要教材</strong>：ML-For-Beginners 第 4 章前兩課。第一課看資料清理與平衡，第二課用邏輯迴歸分類同一份資料。它的 <code>multi_class='ovr'</code> 參數在新版 Scikit-learn 已經移除，直接用預設即可。</p>
+<ul>
+<li>4.1 分類入門：<a href="https://github.com/microsoft/ML-For-Beginners/blob/main/translations/zh-TW/4-Classification/1-Introduction/README.md">GitHub 繁中版</a> · <a href="https://github.com/microsoft/ML-For-Beginners/blob/main/4-Classification/1-Introduction/README.md">英文原版</a> · <a href="https://youtu.be/eg8DJYwdMyg">影片</a></li>
+<li>4.2 分類器 1：<a href="https://github.com/microsoft/ML-For-Beginners/blob/main/translations/zh-TW/4-Classification/2-Classifiers-1/README.md">GitHub 繁中版</a> · <a href="https://github.com/microsoft/ML-For-Beginners/blob/main/4-Classification/2-Classifiers-1/README.md">英文原版</a></li>
+<li>想多試幾種分類器：4.3 <a href="https://github.com/microsoft/ML-For-Beginners/blob/main/translations/zh-TW/4-Classification/3-Classifiers-2/README.md">分類器 2</a> 比較了 SVC、KNN、隨機森林等，可以加進練習程式的 <code>candidates</code> 自己比</li>
+</ul>
+<p>重點整理在 <a href="../reference/classification-metrics.html">速查表：分類與評估指標</a>，完整流程在 <a href="../reference/ml-workflow.html">速查表：機器學習流程</a>。</p>
+
+<div class="ask">💬 <strong>有任何看不懂的地方，直接回到 Claude Code 問我。</strong>這堂是前半段課程的總整理，如果哪一步卡住，代表前面某一堂需要再複習，告訴我是哪裡。</div>
+
+<nav class="lesson-nav"><a href="0005-cross-validation.html">← 0005 交叉驗證</a><a href="0007-kmeans.html">0007 向量與分群 →</a></nav>
+</main>
+
+<script>
+window.QUIZZES = {
+review: [
+  { q: "5 折交叉驗證得到 0.29 ± 0.13，代表什麼？",
+    opts: ["平均 0.29，分數晃得很大", "最好的一折是 0.29 分", "模型有 13% 的機率出錯"], answer: 0,
+    why: "0.29 是 5 折的平均，0.13 是標準差。標準差這麼大，代表換一批資料分數可能差很多。" },
+  { q: "要在三個模型之間挑一個，應該看哪個分數？",
+    opts: ["測試集的分數", "訓練集的分數", "交叉驗證分數"], answer: 2,
+    why: "在訓練資料上做交叉驗證來挑選；測試集留到最後只看一次。訓練集分數會被過度擬合騙。" },
+  { q: "不平衡資料（正類 5%）上，哪個指標最容易誤導人？",
+    opts: ["召回率", "準確率", "精確率"], answer: 1,
+    why: "永遠猜負類就有 95% 準確率，但召回率是 0。" }
+],
+pre: [
+  { q: "分類跟哪一種技術最相近？",
+    opts: ["迴歸", "分群", "時間序列"], answer: 0,
+    why: "分類和迴歸都是監督式學習：從有標準答案的資料學習。差別只在答案是類別還是數字。邏輯迴歸就是兩者的交會。" },
+  { q: "下面哪一個問題適合用分類解決？",
+    opts: ["這間房子值多少錢？", "這封信是垃圾信嗎？", "明天的用電量多少？"], answer: 1,
+    why: "是不是垃圾信是類別。房價和用電量是數字，屬於迴歸。" },
+  { q: "開始訓練分類器之前，第一步應該做什麼？",
+    opts: ["先挑選最強的演算法", "先把資料分組貼標籤", "先清理並檢查資料"], answer: 2,
+    why: "先看資料：有沒有重複、缺值、類別是否平衡。資料有問題，換什麼演算法都救不了。" }
+],
+l6: [
+  { q: "這堂的練習中，測試集在哪個步驟被使用？",
+    opts: ["選模型時反覆使用", "只在最後評估一次", "跟訓練資料一起用"], answer: 1,
+    why: "第 2 段切出來之後就放著，所有比較都用訓練資料的交叉驗證，第 5 段才看一次。" },
+  { q: "class_weight=\"balanced\" 做了什麼？",
+    opts: ["少數類的錯誤罰得比較重", "把多數類的資料刪掉一些", "合成更多少數類的資料"], answer: 0,
+    why: "它不改資料，只改訓練時每一筆錯誤的權重。刪資料是欠採樣，合成資料是 SMOTE 這類過採樣。" },
+  { q: "五類料理中只有日式召回率很低，哪個平均最能反映這個問題？",
+    opts: ["weighted 平均", "整體準確率", "macro 平均"], answer: 2,
+    why: "macro 平均讓每一類一樣重要，日式的低召回率會直接拉低它。weighted 平均和準確率都被筆數多的類別主導。" },
+  { q: "網頁上的料理分類器不需要伺服器就能跑，原因是？",
+    opts: ["模型只是一張係數表", "它在背景呼叫了 API", "它存了所有訓練資料"], answer: 0,
+    why: "邏輯迴歸訓練完只剩係數和截距，預測就是相加再換算成機率，瀏覽器算得很快。" }
+],
+post: [
+  { q: "多類別分類指的是什麼？",
+    opts: ["每筆資料同時屬於好幾類", "每筆資料歸到好幾類之一", "用好幾種方法清理資料"], answer: 1,
+    why: "多類別：從三個以上的類別中選一個。一筆資料同時屬於好幾類，是多標籤分類。" },
+  { q: "為什麼要處理類別不平衡？",
+    opts: ["模型才不會偏向多數類", "讓圖表看起來比較整齊", "讓資料筆數變得比較多"], answer: 0,
+    why: "不平衡時，模型猜多數類就能拿到不錯的準確率，容易忽略少數類。" }
+]
+};
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/cuisine-model.js"></script>
+<script src="../assets/recipe-classifier.js"></script>
+</body>
+</html>

@@ -10,7 +10,7 @@
 <main>
 <p class="kicker">Reference · 速查表</p>
 <h1>機器學習流程與訓練/測試</h1>
-<p class="lede">一頁看完。出自 <a href="../lessons/0001-train-vs-test.html">Lesson 0001</a>、<a href="../lessons/0005-cross-validation.html">0005</a>。</p>
+<p class="lede">一頁看完。出自 <a href="../lessons/0001-train-vs-test.html">Lesson 0001</a>、<a href="../lessons/0005-cross-validation.html">0005</a>、<a href="../lessons/0006-cuisines.html">0006</a>。</p>
 
 <h2>標準流程（7 步）</h2>
 <ol>
@@ -52,6 +52,18 @@
 <dt>正確用法</dt><dd>先切出測試集放著，在訓練資料上用交叉驗證做選擇，最後才用測試集評估一次</dd>
 </dl>
 <p class="cite">依據：<a href="https://scikit-learn.org/stable/modules/cross_validation.html">scikit-learn · Cross-validation</a></p>
+
+<h2>專案的正確順序</h2>
+<ol>
+<li>看資料：筆數、類別比例、重複、缺值</li>
+<li><strong>切出測試集</strong>（分類用 <code>stratify=y</code>），放著不動</li>
+<li>前處理只在訓練集上「學」：補值、縮放、平衡資料都一樣</li>
+<li>候選模型在訓練集上做交叉驗證，含一個猜多數的基準</li>
+<li>差距小於標準差時，選更簡單或更符合目標的那個</li>
+<li>用全部訓練資料重新訓練選定的模型</li>
+<li>測試集評估<strong>一次</strong>，跟交叉驗證估計比對</li>
+</ol>
+<p>測試資料的資訊流進訓練過程，叫<strong>資料外洩</strong>（data leakage），會讓分數偏樂觀。<span class="cite">（<a href="https://scikit-learn.org/stable/common_pitfalls.html#data-leakage">scikit-learn · Common pitfalls</a>）</span></p>
 
 <h2>程式碼骨架</h2>
 <pre><code>from sklearn.model_selection import train_test_split

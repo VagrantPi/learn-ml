@@ -10,7 +10,7 @@
 <main>
 <p class="kicker">Reference · 速查表</p>
 <h1>分類與評估指標</h1>
-<p class="lede">出自 <a href="../lessons/0003-logistic-regression.html">Lesson 0003</a>、<a href="../lessons/0004-confusion-matrix.html">0004</a>。</p>
+<p class="lede">出自 <a href="../lessons/0003-logistic-regression.html">Lesson 0003</a>、<a href="../lessons/0004-confusion-matrix.html">0004</a>、<a href="../lessons/0006-cuisines.html">0006</a>。</p>
 
 <h2>分類模型的兩層輸出</h2>
 <dl class="terms">
@@ -60,6 +60,17 @@
 <dt>檢索召回率</dt><dd>相關文件有多少被撈回來；低 → 需要的資訊沒進 LLM</dd>
 </dl>
 
+<h2>多類別分類</h2>
+<dl class="terms">
+<dt>多類別 <span class="en">multiclass</span></dt><dd>從三個以上類別中選一個（料理是哪一國）</dd>
+<dt>多標籤 <span class="en">multilabel</span></dt><dd>一筆資料可同時屬於好幾類（文章標籤）</dd>
+<dt>每類各算一次</dt><dd>把某一類當正類、其他當負類，算該類的精確率、召回率</dd>
+<dt>macro 平均</dt><dd>各類直接平均，每類一樣重要；在乎少數類時看它</dd>
+<dt>weighted 平均</dt><dd>依筆數加權，多數類主導，接近準確率</dd>
+<dt>不平衡處理</dt><dd><code>class_weight="balanced"</code>：少數類的錯誤罰得重；或 SMOTE 合成資料（只能在訓練集上做）</dd>
+</dl>
+<p class="cite">依據：<a href="https://scikit-learn.org/stable/modules/model_evaluation.html#multiclass-and-multilabel-classification">scikit-learn · Multiclass and multilabel classification</a></p>
+
 <h2>文字欄位怎麼餵給模型</h2>
 <dl class="terms">
 <dt>one-hot 編碼</dt><dd>每個類別變成一個 0/1 欄位；類別沒有順序時用（<code>pd.get_dummies</code>、<code>OneHotEncoder</code>）</dd>
@@ -82,6 +93,13 @@ pred = (proba &gt;= 0.3).astype(int)         # 自訂門檻
 from sklearn.metrics import confusion_matrix, classification_report
 confusion_matrix(y_test, pred)            # [[TN, FP], [FN, TP]]
 print(classification_report(y_test, pred)) # 每一類的精確率、召回率、F1</code></pre>
+
+<h2>料理資料的參考數字</h2>
+<p>2,448 道菜、5 類，<code>test_size=0.3</code>、<code>stratify=y</code>、<code>random_state=42</code>：</p>
+<dl class="terms">
+<dt>交叉驗證</dt><dd>猜多數 0.326；邏輯迴歸 0.803；平衡權重 0.798（macro 召回率 0.775）；隨機森林 0.794</dd>
+<dt>測試集</dt><dd>平衡權重邏輯迴歸準確率 0.796；日式召回率最低 0.677，印度最高 0.955</dd>
+</dl>
 
 <h2>南瓜資料的參考數字</h2>
 <p>預測白南瓜，<code>random_state=42</code>、<code>test_size=0.33</code>：</p>
