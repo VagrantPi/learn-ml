@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG 檢索評估速查</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<p class="kicker">Reference · 速查表</p>
+<h1>RAG 檢索評估</h1>
+<p class="lede">出自 <a href="../lessons/0009-retrieval-eval.html">Lesson 0009</a>。</p>
+
+<h2>評估集</h2>
+<dl class="terms">
+<dt>評估集</dt><dd>一組問題，每題由人標出真正相關的段落（ground truth）</dd>
+<dt>開發集</dt><dd>調整 k、向量、切段時反覆看的題目（＝驗證集）</dd>
+<dt>保留集</dt><dd>調整完才看一次的題目（＝測試集）；回報分數用它</dd>
+</dl>
+
+<h2>指標</h2>
+<dl class="terms">
+<dt>recall@k</dt><dd>相關段落中，出現在前 k 名的比例。RAG 通常先顧它</dd>
+<dt>precision@k</dt><dd>前 k 名中，相關的比例。上限 = 相關段數 ÷ k</dd>
+<dt>k 的效果</dt><dd>k 越大：recall 升、precision 降。k 就是檢索的門檻</dd>
+<dt>整體分數</dt><dd>每題算完再平均</dd>
+</dl>
+<p class="cite">依據：<a href="https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-ranked-retrieval-results-1.html">Introduction to Information Retrieval, 8.4</a></p>
+
+<h2>常見陷阱</h2>
+<dl class="terms">
+<dt>對評估集過度擬合</dt><dd>看著失敗題目做修正（同義詞表、改 prompt），開發集進步、新題目沒進步</dd>
+<dt>評估集太小</dt><dd>8 題時一題佔 12.5 分；題目難易就能讓分數差很多</dd>
+<dt>只看最後回答</dt><dd>分不出是「沒找到」還是「沒答好」；檢索和生成要分開評</dd>
+<dt>LLM 評審沒驗證</dt><dd>評審是分類器，先跟人工標註比混淆矩陣</dd>
+</dl>
+
+<h2>評估報告檢查清單</h2>
+<ol>
+<li>評估集幾題？差距有沒有超過波動範圍？</li>
+<li>相關段落、正確答案是誰標的？</li>
+<li>回報分數的題目有沒有參與調整？</li>
+<li>檢索和生成是否分開評估？</li>
+<li>跟基準線（關鍵字搜尋、不用 RAG）比好多少？</li>
+<li>LLM 評審跟人類判斷的一致程度？</li>
+</ol>
+
+<h2>程式碼骨架</h2>
+<pre><code>def evaluate(evalset, search, k=5):
+    recalls, precisions = [], []
+    for query, relevant_ids in evalset:
+        got = {i for _, i in search(query, k)}
+        hits = len(set(relevant_ids) &amp; got)
+        recalls.append(hits / len(relevant_ids))
+        precisions.append(hits / k)
+    return sum(recalls) / len(recalls), sum(precisions) / len(precisions)</code></pre>
+
+<h2>本課的參考數字</h2>
+<dl class="terms">
+<dt>開發集 12 題</dt><dd>字元 2-gram 0.583；1～2-gram 0.625；同義詞表 0.750（recall@5）</dd>
+<dt>保留集 8 題</dt><dd>三種設定都是 0.812：同義詞表的進步沒有推廣</dd>
+</dl>
+</main>
+</body>
+</html>

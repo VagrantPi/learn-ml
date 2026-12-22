@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>評估 RAG 檢索</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<p class="kicker">Lesson 0009 · 約 45 分鐘</p>
+<h1>你的 RAG 變好了，還是只是更會考這 12 題？</h1>
+<p class="lede">上一堂留下一堆可以調的旋鈕：k、向量化方式、切段。這堂課用一組標好答案的問題來量檢索品質，並親眼看到一個「改進」在開發集上漲了 17 分，換一組題目就歸零。</p>
+
+<div class="goal">
+<strong>這堂課結束，你能：</strong>
+<ol style="margin:.4rem 0 0; padding-left:1.3rem">
+<li>建一個檢索<strong>評估集</strong>：問題 + 人工標註的相關段落</li>
+<li>計算並解讀 <strong>recall@k</strong> 和 <strong>precision@k</strong></li>
+<li>用<strong>開發集</strong>調整、用<strong>保留集</strong>驗證，識破對評估集的過度擬合</li>
+<li>拿一份 RAG 評估報告，問出判斷它可不可信的關鍵問題</li>
+</ol>
+</div>
+
+<h2>先複習</h2>
+<div class="quiz" data-quiz="review"></div>
+
+<h2>課前暖身</h2>
+<div class="quiz" data-quiz="pre"></div>
+<p class="cite">ML-For-Beginners 沒有檢索評估的單元，這組題目是自編的。</p>
+
+<h2>1. 先有標準答案，才能打分數</h2>
+<p>監督式學習靠標籤來評估。檢索也一樣：你需要一組問題，每一題由人讀過資料、標出<strong>真正相關的段落</strong>。這組資料就是檢索的<strong>評估集</strong>（evaluation set），標出來的答案叫 ground truth。</p>
+<p>有了它，就能把 Lesson 0004 的指標直接搬過來。對每一題，搜尋回傳前 k 段：</p>
+<dl class="terms">
+<dt>recall@k</dt><dd>這題的相關段落裡，有幾成出現在前 k 名？</dd>
+<dt>precision@k</dt><dd>前 k 名裡，有幾成是相關的？</dd>
+</dl>
+<p>整個評估集的分數，就是每一題的平均。<span class="cite">（<a href="https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-ranked-retrieval-results-1.html">Manning et al. · Introduction to Information Retrieval, 8.4</a>）</span></p>
+
+<h2>2. 動手：k 怎麼影響兩個指標</h2>
+<p>假設問「類別不平衡怎麼處理」，資料庫裡有 4 段相關，搜尋結果前 10 名如下：</p>
+
+<div class="widget rank-metrics" data-rel="1,0,0,1,0,0,0,1,0,0" data-total="4" data-k="3"
+  data-titles="4.1 平衡數據集|4.1 探索食材|2.4 前置條件|4.1 清理並平衡數據|5.1 叢集演算法|2.2 南瓜市場|4.2 選擇分類器|9.2 數據分析|7.1 一些定義|2.4 混淆矩陣"></div>
+
+<p><strong>步驟一</strong>：k 從 1 拉到 10，兩個長條怎麼變？</p>
+<p><strong>步驟二</strong>：如果這題只有 1 段相關，k = 5 時 precision@5 最高可能是多少？</p>
+
+<details class="recall">
+<summary>想好再點開</summary>
+<p>k 越大，recall 只會上升或持平，precision 通常下降。跟 Lesson 0004 的門檻一樣，是取捨：<strong>k 就是檢索的門檻</strong>。</p>
+<p>這題取到 10 名也只撈到 3 段，第 4 段排在更後面，recall 永遠到不了 1。這種情況調 k 沒用，要改的是向量或切段。</p>
+<p>只有 1 段相關時，precision@5 最高是 1/5 = 0.2。所以看 precision@k 之前要先知道每題平均有幾段相關，不然 0.2 看起來很差，其實可能已經是滿分。</p>
+</details>
+
+<p>RAG 裡通常<strong>先顧 recall</strong>：相關段落沒被撈回來，LLM 再強也答不出來。但 precision 也不能太低，研究發現 LLM 對長 context 中間的資訊利用得比較差，塞太多無關段落反而可能把答案淹沒。<span class="cite">（<a href="https://arxiv.org/abs/2307.03172">Liu et al. · Lost in the Middle</a>）</span></p>
+
+<h2>3. 在你的電腦上：評估上一堂的搜尋引擎</h2>
+<pre><code>cd ~/claude-new-taipei/ai/ml-learning
+.venv/bin/python exercises/0009_eval.py</code></pre>
+<p>打開 <code>exercises/0009_eval.py</code>，最上面就是評估集：20 個問題，每題標了相關段落。它分成兩組：</p>
+<dl class="terms">
+<dt>開發集 <span class="en">DEV</span>，12 題</dt><dd>調整檢索時可以反覆看。等於 Lesson 0005 的驗證</dd>
+<dt>保留集 <span class="en">HOLDOUT</span>，8 題</dt><dd>調整完才看一次。等於測試集</dd>
+</dl>
+
+<h3>任務 1：哪些題目失敗了？</h3>
+<p>預設 <code>PART = "A"</code>，逐題顯示開發集的結果。看 ✗ 的那幾題，猜猜為什麼找不到。</p>
+<details class="recall">
+<summary>對答案</summary>
+<p>recall@5 = <strong>0.583</strong>，precision@5 = 0.150。四題完全失敗，原因都是<strong>用詞不同</strong>：</p>
+<ul>
+<li>「輪廓係數」：教材寫的是「Silhouette 評分」</li>
+<li>「存成檔案」：教材寫的是「pickle 處理」</li>
+<li>「AI 寒冬」：教材寫的是「人工智慧寒冬」</li>
+<li>「錯最多」：教材寫的是「錯誤分析」</li>
+</ul>
+<p>precision@5 只有 0.15 不必太緊張：12 題裡有 9 題只有 1 段相關，那 9 題的 precision@5 最高就是 0.2。</p>
+</details>
+
+<h3>任務 2：在開發集上調整</h3>
+<p>把 <code>PART</code> 改成 <code>"B"</code>。程式比較三種設定，以及不同的 k。第三種「同義詞表」是看完任務 1 的失敗案例後加的：把「輪廓係數」換成「Silhouette 評分」、「迴歸」換成「回歸」等等。</p>
+<details class="recall">
+<summary>對答案</summary>
+<p>字元 2-gram 0.583、字元 1～2-gram 0.625、<strong>同義詞表 0.750</strong>。同義詞表大勝，看起來是很成功的改進。</p>
+<p>k 的影響：k = 1、3、5、10 時 recall 是 0.333、0.500、0.583、0.708，precision 是 0.333、0.222、0.150、0.092。跟互動圖一樣的取捨。</p>
+</details>
+
+<h3>任務 3：保留集揭曉</h3>
+<p>把 <code>PART</code> 改成 <code>"C"</code>。在之前從沒看過的 8 題上，三種設定的分數是多少？</p>
+<details class="recall">
+<summary>對答案</summary>
+<p><strong>三種設定全部是 0.812</strong>。同義詞表在開發集上漲的 0.167，在新題目上完全消失。</p>
+<p>原因很直接：那張表是看著開發集的失敗案例寫的，修的正好是那幾題。它學到的是「這 12 題」，不是「怎麼搜尋得更好」。這就是 Lesson 0001 的過度擬合，只是這次過度擬合的對象是<strong>評估集</strong>，而且是你自己親手做的。</p>
+<p>還有一點：保留集的基準分數 0.812 比開發集的 0.583 高很多。不是搜尋引擎在保留集上比較強，而是這 8 題剛好比較好找。8 題裡一題就佔 12.5 分，這跟 Lesson 0005 說的一樣：評估集小，分數就晃。</p>
+</details>
+
+<h2>4. 評分者本身也需要被評估</h2>
+<p>檢索之後，還要評估 LLM 的回答對不對。人工看很慢，所以常用另一個 LLM 來打分（LLM-as-a-judge）。但這個評審自己就是一個<strong>分類器</strong>：它把每個回答分成「正確」或「錯誤」。</p>
+<p>所以要信任它之前，先找一批人工標好的回答，算評審的<strong>混淆矩陣</strong>：它說「正確」的，有多少真的正確（精確率）？真正錯誤的回答，它抓到多少（對「錯誤」這一類的召回率）？如果評審常把錯的說成對的，你的 RAG 分數就會被灌水。openai-cookbook 的 <code>examples/evaluation/</code> 資料夾裡有評估流程的範例。<span class="cite">（<a href="https://platform.openai.com/docs/guides/evals">OpenAI · Evals guide</a>）</span></p>
+
+<h2>5. 跟你的目標有什麼關係</h2>
+<p>這一堂直接對應 mission 的第二項：判斷一個 RAG 系統的評估結果可不可信。拿到一份評估報告時，問這幾個問題：</p>
+<ol>
+<li><strong>評估集有幾題？</strong>幾十題的話，幾分的差距可能只是波動</li>
+<li><strong>誰標的？</strong>相關段落、正確答案是人標的，還是 LLM 自己產生的？</li>
+<li><strong>調整用的題目和回報分數的題目，是不是同一批？</strong>是的話，分數偏樂觀</li>
+<li><strong>檢索和生成有沒有分開評估？</strong>只看最後回答的分數，分不出是沒找到還是沒答好</li>
+<li><strong>有沒有基準線？</strong>跟最簡單的做法（關鍵字搜尋、不用 RAG）比好多少</li>
+<li><strong>如果用 LLM 評分，評審本身跟人類判斷的一致程度有多高？</strong></li>
+</ol>
+
+<h2>6. 測驗</h2>
+<div class="quiz" data-quiz="l9"></div>
+<h3>課後小測驗</h3>
+<div class="quiz" data-quiz="post"></div>
+
+<h2>延伸閱讀</h2>
+<p><strong>主要教材</strong>：Stanford《Introduction to Information Retrieval》第 8 章〈Evaluation in information retrieval〉。8.3、8.4 節講精確率、召回率在排序結果上的用法，是 recall@k、precision@k 的源頭。</p>
+<ul>
+<li><a href="https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-in-information-retrieval-1.html">IR Book · Chapter 8</a>（線上免費）</li>
+<li><a href="https://platform.openai.com/docs/guides/evals">OpenAI · Evals guide</a>：怎麼建立評估資料集、怎麼用模型評分</li>
+<li><a href="https://arxiv.org/abs/2307.03172">Lost in the Middle</a>：為什麼 context 塞太多段落不一定比較好</li>
+</ul>
+<p>重點整理在 <a href="../reference/rag-eval.html">速查表：RAG 檢索評估</a>。</p>
+
+<div class="ask">💬 <strong>有任何看不懂的地方，直接回到 Claude Code 問我。</strong>如果你手上有在做的 RAG，可以把它的評估方式貼給我，我們用這堂課的六個問題一起檢查。</div>
+
+<nav class="lesson-nav"><a href="0008-embeddings.html">← 0008 Embedding 與向量搜尋</a><a href="0010-llm-or-ml.html">0010 LLM 還是傳統 ML →</a></nav>
+</main>
+
+<script>
+window.QUIZZES = {
+review: [
+  { q: "所有向量都正規化成長度 1 之後，餘弦相似度等於什麼？",
+    opts: ["兩個向量的內積", "兩個向量的距離", "兩個向量的長度"], answer: 0,
+    why: "餘弦相似度 = 內積 ÷ (長度 × 長度)。長度都是 1 時，就是內積。" },
+  { q: "TF-IDF 搜尋找不到用詞不同的段落，最直接的改善是？",
+    opts: ["把 k 調得更小", "改用 embedding", "把段落切得更長"], answer: 1,
+    why: "TF-IDF 比對字面；embedding 比對意思，能把「分幾群」和「群集數量」放得很近。" },
+  { q: "你看著測試集的分數反覆調模型，最後的測試分數會？",
+    opts: ["偏樂觀", "偏悲觀", "不受影響"], answer: 0,
+    why: "測試集參與了調整，分數裡含有「剛好適合這批資料」的部分，對新資料會偏樂觀。" }
+],
+pre: [
+  { q: "要算檢索的召回率，一定需要什麼？",
+    opts: ["更大的 embedding 模型", "每題標好的相關段落", "LLM 產生的最終答案"], answer: 1,
+    why: "召回率 = 撈到的相關段落 ÷ 全部相關段落。沒有人工標的「全部相關段落」，就算不出來。" },
+  { q: "recall@5 的「@5」是什麼意思？",
+    opts: ["只看前 5 名結果", "總共問了 5 題", "最多有 5 段相關"], answer: 0,
+    why: "@k 表示只看搜尋結果的前 k 名。" },
+  { q: "RAG 系統裡，通常哪一個指標要優先顧好？",
+    opts: ["檢索精確率", "回應的速度", "檢索召回率"], answer: 2,
+    why: "相關段落沒被撈回來，LLM 再強也答不出來。所以通常先顧召回率，再控制雜訊。" }
+],
+l9: [
+  { q: "某題只有 1 段相關，搜尋 k = 5 撈到它。precision@5 是？",
+    opts: ["1.0", "0.2", "0.5"], answer: 1,
+    why: "前 5 名裡只有 1 段相關，1 ÷ 5 = 0.2。這也是這題 precision@5 的上限。" },
+  { q: "把 k 從 5 調到 10，通常會怎樣？",
+    opts: ["recall 升、precision 降", "recall 降、precision 升", "兩個指標都一起上升"], answer: 0,
+    why: "撈更多段落，相關的被撈到的機會變大，但無關的也變多。k 就是檢索的門檻。" },
+  { q: "同義詞表在開發集 recall 從 0.58 升到 0.75，保留集卻沒變。最好的解釋是？",
+    opts: ["保留集的標註錯了", "同義詞表過度擬合開發集", "保留集題目太難了"], answer: 1,
+    why: "同義詞表是看著開發集的失敗案例寫的，只修好了那幾題，沒有學到能推廣的改進。" },
+  { q: "開發集基準 0.583、保留集基準 0.812，同一個搜尋引擎。這說明什麼？",
+    opts: ["保留集比較好找", "引擎出現了錯誤", "保留集被偷看過"], answer: 0,
+    why: "題目少時，題目本身的難易就會讓分數差很多。8 題裡一題就佔 12.5 分。" }
+],
+post: [
+  { q: "團隊說「新版 RAG 在我們的 30 題評估集上從 78 分進步到 82 分」。最該先問的是？",
+    opts: ["用的是哪一個 LLM？", "30 題有沒有參與調整？", "回答平均有幾個字？"], answer: 1,
+    why: "如果這 30 題就是調整時看的題目，進步可能只是對它們過度擬合。另外 30 題的 4 分差距也可能只是波動。" },
+  { q: "用 LLM 當評審幫 RAG 回答打分之前，應該先做什麼？",
+    opts: ["換一個更大的模型", "讓評審自評信心度", "跟人工標註比一致性"], answer: 2,
+    why: "LLM 評審本身就是分類器。先在人工標好的回答上算它的混淆矩陣、精確率、召回率，確認它可信。" }
+]
+};
+</script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/rank-metrics.js"></script>
+</body>
+</html>
